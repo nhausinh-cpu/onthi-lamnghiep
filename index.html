@@ -620,10 +620,11 @@ function tfPoint(k){return[0,0.1,0.25,0.5,1][k]}
 
 /* =================== GIÁM SÁT LÀM BÀI (chỉ cảnh báo + ghi lại) =================== */
 const giamSat=(()=>{
-  let on=false,roi=0,giay=0,tRoi=0,loai="",fs=0,copy=0,dan=0,chup=0,lastChup=0;
+  let on=false,roi=0,giay=0,tRoi=0,loai="",fs=0,copy=0,dan=0,chup=0,lastChup=0,yenDen=0;
+  const yen=ms=>{yenDen=Math.max(yenDen,Date.now()+ms)},dangYen=()=>Date.now()<yenDen;
   const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
   const fsCo=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
-  function vaoFS(){const d=document.documentElement;try{const p=d.requestFullscreen?d.requestFullscreen({navigationUI:"hide"}):d.webkitRequestFullscreen&&d.webkitRequestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+  function vaoFS(){yen(3000);const d=document.documentElement;try{const p=d.requestFullscreen?d.requestFullscreen({navigationUI:"hide"}):d.webkitRequestFullscreen&&d.webkitRequestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
   function raFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}}
   function badge(){const n=roi+fs+copy+dan+chup,m=$("mon");m.textContent="👁 "+n;m.classList.toggle("bad",n>0)}
   function canhBao(tieuDe,noiDung){
@@ -634,9 +635,9 @@ const giamSat=(()=>{
   function toast(t){const d=document.createElement("div");d.textContent=t;
     d.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#c62828;color:#fff;padding:8px 14px;border-radius:10px;z-index:200;font-weight:700;font-size:16px;max-width:90vw;text-align:center";
     document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-  function roiDi(k){if(!on)return;if(tRoi){if(k==="tab")loai="tab";return}tRoi=Date.now();loai=k;document.body.classList.add("veil")}
+  function roiDi(k){if(!on||dangYen())return;if(tRoi){if(k==="tab")loai="tab";return}tRoi=Date.now();loai=k;document.body.classList.add("veil")}
   function quayLai(){if(!tRoi)return;const d=Date.now()-tRoi;tRoi=0;document.body.classList.remove("veil");
-    if(!on)return;if(loai==="blur"&&d<1500)return;
+    if(!on||d<1500)return;
     roi++;giay+=d/1000;badge();
     canhBao("⚠️ Em vừa rời khỏi bài làm","Lần thứ <b>"+roi+"</b>, khoảng <b>"+Math.max(1,Math.round(d/1000))+" giây</b>. Hệ thống đã ghi lại.")}
   function dauChup(){if(!on)return;const t=Date.now();if(t-lastChup<800)return;lastChup=t;chup++;badge();
@@ -647,7 +648,7 @@ const giamSat=(()=>{
   window.addEventListener("blur",()=>{setTimeout(()=>{if(on&&document.visibilityState==="visible"&&!document.hasFocus())roiDi("blur")},250)});
   window.addEventListener("focus",()=>{if(document.visibilityState==="visible")quayLai()});
   window.addEventListener("pagehide",()=>roiDi("tab"));
-  const fsDoi=()=>{if(!on||fsEl())return;setTimeout(()=>{if(!on||fsEl()||tRoi||document.visibilityState!=="visible")return;
+  const fsDoi=()=>{if(!on||fsEl()||dangYen())return;setTimeout(()=>{if(!on||fsEl()||tRoi||dangYen()||document.visibilityState!=="visible")return;
     fs++;badge();canhBao("⚠️ Em vừa thoát chế độ toàn màn hình","Lần thứ <b>"+fs+"</b>. Em bấm <b>Tiếp tục làm bài</b> để quay lại toàn màn hình.")},600)};
   document.addEventListener("fullscreenchange",fsDoi);document.addEventListener("webkitfullscreenchange",fsDoi);
   const trongDe=e=>on&&!$("s2").classList.contains("hidden");
@@ -667,7 +668,7 @@ const giamSat=(()=>{
     let h="";for(let y=-1;y<14;y++)for(let x=-1;x<4;x++)h+='<div style="top:'+(y*110+(x%2)*55)+'px;left:'+(x*300-40)+'px">'+esc(txt)+'</div>';$("wm").innerHTML=h}
   return{
     batDau(){window.onbeforeunload=e=>{e.preventDefault();e.returnValue="";return""};on=true;roi=giay=fs=copy=dan=chup=0;tRoi=0;badge();document.body.classList.add("exam-lock");vaoFS()},
-    ketThuc(){if(tRoi){const d=Date.now()-tRoi;if(!(loai==="blur"&&d<1500)){roi++;giay+=d/1000}tRoi=0}
+    ketThuc(){if(tRoi){const d=Date.now()-tRoi;if(d>=1500){roi++;giay+=d/1000}tRoi=0}
       on=false;window.onbeforeunload=null;document.body.classList.remove("veil","exam-lock");raFS()},
     tomTat(){const a=[];
       if(roi)a.push("Rời bài "+roi+" lần (tổng "+Math.round(giay)+" giây)");
