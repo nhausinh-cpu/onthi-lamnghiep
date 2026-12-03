@@ -894,7 +894,7 @@ async function ktVao(code){
   if(!PROFILE||!PROFILE.name){openProfile(false);return}
   const b=$("ktBtn");b.disabled=true;b.textContent="Đang mở…";
   let r=await api("ktStart",{token:TOKEN,code:code});
-  for(let i=0;i<3&&!r.ok&&!r.expired&&/bận|kết nối/i.test(r.msg||"");i++){b.textContent="Máy chủ đông, thử lại…";await sleep(2000+Math.random()*4000);r=await api("ktStart",{token:TOKEN,code:code})}
+  for(let i=0;i<5&&!r.ok&&!r.expired&&/bận|kết nối/i.test(r.msg||"");i++){b.textContent="Máy chủ đông, thử lại…";await sleep(2000+Math.random()*(4000+i*3000));r=await api("ktStart",{token:TOKEN,code:code})}
   b.disabled=false;b.textContent="Vào làm";
   if(r.expired){clearSession();return renderAuth("login",r.msg)}
   if(!r.ok){err.textContent=r.msg;window.scrollTo(0,$("ktMa").offsetTop-120);return}
@@ -973,12 +973,15 @@ async function ktXemDapAn(code){
 
 /* =================== TÀI KHOẢN =================== */
 let TOKEN=load("cn12_token"), PROFILE=null, AUTH={mode:"login",email:load("cn12_email"),purpose:"verify",cool:0};
-async function api(action,data){
-  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000);
+async function api(action,data,lan){
+  lan=lan||0;const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),30000),t0=Date.now();
   try{
     const r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:action},data||{})),signal:ctl.signal});
     return await r.json();
-  }catch(e){return{ok:false,msg:"Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại."}}
+  }catch(e){
+    // Bị từ chối ngay (quá nhiều người gửi cùng lúc) → yêu cầu chưa chạy, tự gửi lại sau vài giây
+    if(lan<4&&!ctl.signal.aborted&&Date.now()-t0<8000){clearTimeout(tm);await sleep(1500+Math.random()*(2500+lan*2500));return api(action,data,lan+1)}
+    return{ok:false,msg:"Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại."}}
   finally{clearTimeout(tm)}
 }
 function pwField(id,label,ac){return '<label for="'+id+'">'+label+'</label><div class="pwbox"><input id="'+id+'" type="password" autocomplete="'+ac+'"><button type="button" onclick="togglePw(\''+id+'\',this)">Hiện</button></div>'}
