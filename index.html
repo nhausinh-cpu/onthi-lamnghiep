@@ -201,18 +201,18 @@ table.lv td:first-child{text-align:left}
 .lesson b{display:block;font-size:16px;line-height:1.35}.lesson span{font-size:14px;color:var(--muted)}
 .lesson.on{border-color:#6a1b9a;background:#f3e5f5}.lesson:disabled{opacity:.45}
 /* cổng giáo viên */
-#sG label{display:block;font-weight:700;margin-top:10px}
-#sG input[type=number],#sG input[type=datetime-local],#sG select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;margin:6px 0 4px;font-family:inherit;background:#fff}
-#sG label.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;margin:4px 12px 4px 0}
-#sG label.chk input{width:20px;height:20px}
-#sG label.chk.bai{display:flex;margin:6px 0 6px 6px}
+#sG label,#sAD label{display:block;font-weight:700;margin-top:10px}
+#sG input[type=number],#sAD input[type=number],#sG input[type=datetime-local],#sAD input[type=datetime-local],#sG select,#sAD select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;margin:6px 0 4px;font-family:inherit;background:#fff}
+#sG label.chk,#sAD label.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;margin:4px 12px 4px 0}
+#sG label.chk input,#sAD label.chk input{width:20px;height:20px}
+#sG label.chk.bai,#sAD label.chk.bai{display:flex;margin:6px 0 6px 6px}
 .seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink)}
 .seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:420px){.g2f{grid-template-columns:1fr}}
 .hint{font-size:13px;color:var(--muted)}
-#sG input.thieu{border-color:var(--red);background:#fff5f5}
+#sG input.thieu,#sAD input.thieu{border-color:var(--red);background:#fff5f5}
 .avail{background:#f1f8e9;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}
 .gtp{border:1.5px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}
 .gtp summary{padding:9px 10px;font-weight:700;cursor:pointer;list-style:none}.gtp summary::-webkit-details-marker{display:none}
@@ -235,6 +235,9 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 .lkhung{border:2px solid var(--line);border-radius:16px;padding:14px}.lkhung.hs{border-color:#a5d6a7}.lkhung.gv{border-color:#90caf9}
 .lkhung .khung{margin:-6px -6px 12px}.lkhung.gv .btn.full{background:#1565c0}
 .lkl{display:flex;justify-content:space-between;margin-top:8px}.lkhung.gv .lkl .linkbtn{color:#1565c0}
+.linkbtn.back{text-decoration:none}.linkbtn.back span{text-decoration:underline}
+.opt.dung{border-color:#2e7d32;background:#e8f5e9}.opt.dung .L{background:#2e7d32;color:#fff}.xtda{font-weight:700;margin-left:4px}.xtda.d{color:#2e7d32}.xtda.s{color:#c62828}
+.xtbar{background:#fff8e1;border:2px dashed #f9a825}.xtbar .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.xtbar .btn{min-height:40px;padding:6px 12px;font-size:15px}.xtgt{margin-top:8px;font-size:15px;color:var(--muted);background:#f1f8e9;border-radius:10px;padding:8px 10px}
 .adlink{display:block;margin:14px auto 0;border:0;background:none;color:#78909c;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:underline}
 .khung{border-radius:14px;padding:12px 14px;margin:-4px -4px 14px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .khung h2{color:#fff;margin:0;font-size:20px}.khung button{white-space:nowrap;flex-shrink:0;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:14px;cursor:pointer}
@@ -388,6 +391,8 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
   <div class="topbar"><button class="homebtn top" onclick="veTrangChu()" aria-label="Về trang chủ">🏠</button><span id="who">Bài làm</span><span class="mon" id="mon" title="Số lần rời khỏi bài làm">👁 0</span><span class="timer" id="timer">50:00</span></div>
   
   <div class="wrap">
+    <div class="card xtbar hidden" id="xtBar">👁 <b>Chế độ xem trước.</b> <span class="sub">Đây là một đề bốc thử đúng như học sinh sẽ nhận (mỗi em một đề ngẫu nhiên theo cấu hình bài). Không tính giờ, không lưu bài.</span>
+      <div class="acts"><button class="btn sec" id="xtDA" onclick="xtDapAn()">✅ Hiện đáp án</button><button class="btn sec" onclick="xtBocLai()">🔄 Bốc đề khác</button><button class="btn" onclick="xtThoat()">✖ Thoát xem trước</button></div></div>
     <div class="tabs">
       <button class="tab on" id="tab2" onclick="showPart(2)">Trắc nghiệm</button>
       <button class="tab" id="tab3" onclick="showPart(3)">Đúng/Sai</button>
@@ -539,10 +544,10 @@ function renderTopics(){
   const base=String(sel||"").split(":")[0];
   const baiHTML=tid=>{if(base!==tid||!TOPIC[tid])return"";const ls=String(TOPIC[tid].lessons||"").split("\n").map(x=>x.trim()).filter(Boolean);
     return '<div class="grp bai2">📖 Ôn theo bài – '+esc(TOPIC[tid].name)+'</div><div class="lessons">'+
-      '<button class="lesson'+(sel===tid?' on':'')+'" onclick="pickTopic(\''+tid+'\')"><b>Cả chủ đề</b><span>'+countQ(tid)+' câu trắc nghiệm</span></button>'+
+      '<button class="lesson'+(sel===tid?' on':'')+'" onclick="pickTopic(\''+tid+'\')"><b>Cả chủ đề</b></button>'+
       ls.map(x=>{const n=(x.match(/^Bài\s*(\d+)/)||[])[1];if(!n)return"";const c=tid+":"+n,k=countQ(c);
-        return '<button class="lesson'+(sel===c?' on':'')+'" '+(k?'':'disabled ')+'onclick="pickTopic(\''+c+'\')"><b>'+esc(x)+'</b><span>'+k+' câu trắc nghiệm</span></button>'}).join("")+'</div>'};
-  const btn=(code,cls)=>'<button class="topic '+cls+(base===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b><span>'+countQ(code)+' câu trắc nghiệm</span></button>';
+        return '<button class="lesson'+(sel===c?' on':'')+'" '+(k?'':'disabled ')+'onclick="pickTopic(\''+c+'\')"><b>'+esc(x)+'</b></button>'}).join("")+'</div>'};
+  const btn=(code,cls)=>'<button class="topic '+cls+(base===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b></button>';
   let h='<div class="grp ln">🌲 Lâm nghiệp</div><div class="topics">'+LN_IDS.map(id=>btn(id,"ln")).join("")+'</div>'+LN_IDS.map(baiHTML).join("");
   h+='<div class="grp ts">🐟 Thuỷ sản</div><div class="topics">'+B.topics.filter(t=>isTS(t.id)).map(t=>btn(t.id,"ts")).join("")+'</div>'+B.topics.filter(t=>isTS(t.id)).map(t=>baiHTML(t.id)).join("");
   h+='<div class="grp th">📚 Tổng hợp</div><div class="topics">'+btn("ALL-LN","ln")+btn("ALL-TS","ts")+btn("ALL","")+'</div>';
@@ -680,10 +685,10 @@ function render(){
   const L="ABCD",n=part===2?exam2.length:exam3.length;
   if(part===2){const q=exam2[idx];
     $("qbox").innerHTML='<div class="qhead"><span class="qnum">Câu '+(idx+1)+'/'+n+'</span>'+lvBadge(q.lv)+'</div><div class="stem">'+rq(q.q,q.img)+'</div>'+
-      q.o.map((o,i)=>'<button class="opt '+(ans2[idx]===i?'sel':'')+'" onclick="pick('+i+')"><span class="L">'+L[i]+'</span><span>'+esc(o)+'</span></button>').join("")+navHtml(n);
+      q.o.map((o,i)=>'<button class="opt '+(ans2[idx]===i?'sel':'')+(XT&&XT.da&&q.a===i?' dung':'')+'" onclick="pick('+i+')"><span class="L">'+L[i]+'</span><span>'+esc(o)+'</span></button>').join("")+(XT&&XT.da&&q.e?'<div class="xtgt">💡 '+esc(q.e)+'</div>':'')+navHtml(n);
   }else{const q=exam3[idx];
     $("qbox").innerHTML='<div class="qhead"><span class="qnum">Câu '+(idx+1)+'/'+n+'</span><span class="sub">Chọn Đúng hoặc Sai cho từng ý</span></div><div class="lead">'+rq(q.lead,q.img)+'</div>'+
-      q.s.map((s,i)=>{const v=ans3[idx][i];return '<div class="st"><div class="t"><b>'+"abcd"[i]+')</b> '+lvBadge(DSLV[i])+esc(s.t)+'</div><div class="tf"><button class="'+(v===true?'onT':'')+'" onclick="pickTF('+i+',true)">✔ Đúng</button><button class="'+(v===false?'onF':'')+'" onclick="pickTF('+i+',false)">✘ Sai</button></div></div>'}).join("")+navHtml(n);
+      q.s.map((s,i)=>{const v=ans3[idx][i];return '<div class="st"><div class="t"><b>'+"abcd"[i]+')</b> '+lvBadge(DSLV[i])+esc(s.t)+(XT&&XT.da?'<span class="xtda '+(s.a?'d">→ Đúng':'s">→ Sai')+'</span>':'')+'</div><div class="tf"><button class="'+(v===true?'onT':'')+'" onclick="pickTF('+i+',true)">✔ Đúng</button><button class="'+(v===false?'onF':'')+'" onclick="pickTF('+i+',false)">✘ Sai</button></div></div>'}).join("")+navHtml(n);
   }
   renderPal();
 }
@@ -701,6 +706,7 @@ function openModal(title,body,btns){$("mTitle").innerHTML=title;$("mBody").inner
   btns.forEach(b=>{const e=document.createElement("button");e.className="btn "+(b.c||"");e.textContent=b.t;e.onclick=b.f;$("mBtns").appendChild(e)});$("modal").classList.remove("hidden")}
 function closeModal(){$("modal").classList.add("hidden")}
 function submitExam(){
+  if(XT)return openModal("👁 Hết đề xem trước","Đây là cuối đề. Bài xem trước không chấm điểm, không lưu.",[{t:"Xem lại",c:"sec",f:closeModal},{t:"Thoát xem trước",f:()=>{closeModal();xtThoat()}}]);
   if(submitted)return;
   const m2=[];ans2.forEach((x,i)=>{if(x===null)m2.push(i+1)});
   const m3=[];ans3.forEach((r,i)=>r.forEach((x,j)=>{if(x===null)m3.push((i+1)+"abcd"[j])}));
@@ -851,6 +857,7 @@ function _veNha(){
   show("s0");renderTopics();
 }
 function veTrangChu(){
+  if(XT)return xtThoat();
   const dangLam=!$("s2").classList.contains("hidden")&&!submitted;
   if(!dangLam)return _veNha();
   if(KT){ktLuuTam();openModal("Về trang chủ?","Bài kiểm tra <b>vẫn tính giờ</b>. Các câu em đã chọn được lưu lại; em vào mục <b>Bài kiểm tra → Làm tiếp</b> để làm tiếp trước khi hết giờ.",
@@ -1004,7 +1011,7 @@ function renderAuth(mode,msg,isOk){
   }else if(mode==="forgot"){
     h='<h2>Quên mật khẩu</h2><div class="sub" style="margin-bottom:10px">Nhập Gmail đã đăng ký, thầy sẽ gửi mã 6 số để em đặt mật khẩu mới.</div>'+
       '<form onsubmit="event.preventDefault();doForgot()">'+emailField()+'<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">Gửi mã</button></form>'+
-      '<div style="text-align:center;margin-top:6px"><button class="linkbtn" onclick="renderAuth(\'login\')">◀ Quay lại đăng nhập</button></div>';
+      '<div style="text-align:center;margin-top:6px"><button class="linkbtn back" onclick="renderAuth(\'login\')">◀ <span>Quay lại đăng nhập</span></button></div>';
   }else if(mode==="newpw"){
     h='<h2>Đổi mật khẩu lần đầu</h2><div class="sub" style="margin-bottom:10px">Tài khoản của em do thầy tạo sẵn. Em đặt mật khẩu riêng để dùng từ nay về sau.</div>'+
       '<form onsubmit="event.preventDefault();doNewPw()">'+pwField("aPw","Mật khẩu mới (ít nhất 6 ký tự)","new-password")+pwField("aPw2","Nhập lại mật khẩu mới","new-password")+
@@ -1015,7 +1022,7 @@ function renderAuth(mode,msg,isOk){
       '<form onsubmit="event.preventDefault();doCode()"><label for="aCode">Mã xác nhận</label><input id="aCode" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">'+
       (reset?pwField("aPw","Mật khẩu mới (ít nhất 6 ký tự)","new-password")+pwField("aPw2","Nhập lại mật khẩu mới","new-password"):"")+
       '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">'+(reset?"Đổi mật khẩu":"Xác nhận")+'</button></form>'+
-      '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="linkbtn" onclick="renderAuth(\'login\')">◀ Quay lại</button><button class="linkbtn" id="aResend" onclick="doResend()">Gửi lại mã</button></div>';
+      '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="linkbtn back" onclick="renderAuth(\'login\')">◀ <span>Quay lại</span></button><button class="linkbtn" id="aResend" onclick="doResend()">Gửi lại mã</button></div>';
   }
   if(mode!=="login"&&mode!=="register")h=khung+h;
   $("authCard").className="card "+vt;$("authCard").innerHTML=h;show("sA");
@@ -1230,7 +1237,7 @@ function gvForm(){
   if(!G)return;
   if(!G.qTao){$("gvBody").innerHTML='<div class="card"><div class="warnbox">Thầy/cô chưa được cấp quyền <b>tạo bài kiểm tra</b>. Liên hệ quản trị để được cấp quyền. Thầy/cô vẫn xem được kết quả ở mục <b>Bài đã ra</b>.</div></div>';return}
   const so=(id,ten,v)=>'<div><input id="'+id+'" type="number" min="0" max="60" value="'+v+'" oninput="gvAvail()">'+ten+'</div>';
-  $(box).innerHTML='<div class="card">'+(ad?'<button class="linkbtn" onclick="adTab(3)">◀ Danh sách bài</button>':'')+'<h2>➕ Ra đề kiểm tra</h2>'+
+  $(box).innerHTML='<div class="card">'+(ad?'<button class="linkbtn back" onclick="adTab(3)">◀ <span>Danh sách bài</span></button>':'')+'<h2>➕ Ra đề kiểm tra</h2>'+
     '<label for="gTen">Tên bài kiểm tra</label><input id="gTen" type="text" maxlength="90" placeholder="VD: Kiểm tra 15 phút – Bài 4, 5">'+
     '<label'+(ad?' style="display:none"':'')+'>Nguồn câu hỏi</label><div class="seg" id="gSeg"'+(ad?' style="display:none"':'')+'><button type="button" class="'+(GF.nguon==="bank"?"on":"")+'" onclick="gvNguon(\'bank\')">📚 Ngân hàng câu hỏi</button><button type="button" class="'+(GF.nguon==="word"?"on":"")+'" onclick="gvNguon(\'word\')">📄 Đề Word của tôi</button></div>'+
     '<div id="gNguonBox"></div><div class="avail" id="gAvail"></div>'+
@@ -1286,7 +1293,7 @@ async function gvDsBai(){
   box.innerHTML='<div class="card"><h2>📋 Bài đã ra</h2><div class="sub">Mới nhất ở trên. Bấm <b>Kết quả</b> để xem điểm từng học sinh.</div>'+GVBAI.map(x=>{
     const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
     const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
-    let acts='<button class="btn" onclick="gvKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button>';
+    let acts='<button class="btn" onclick="gvKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button>';
     if(GV&&GV.qTao){
       acts+=khoa?'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>';
       if(x.tt!=="Đã xoá")acts+='<button class="btn danger" onclick="gvDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>';
@@ -1322,7 +1329,7 @@ function kqVe(box,r,quayLai){
   const best={};r.ds.forEach(x=>{const k=x.ten+"|"+x.lop,d=Number(String(x.diem).replace(",","."));if(!best[k]||d>best[k].d)best[k]={x:x,d:d,lan:(best[k]?best[k].lan:0)+1};else best[k].lan++});
   const hs=Object.values(best),diem=hs.map(o=>o.d).filter(d=>!isNaN(d));
   const tb=diem.length?diem.reduce((a,b)=>a+b,0)/diem.length:0;
-  box.innerHTML='<div class="card"><button class="linkbtn" onclick="'+quayLai+'">◀ Danh sách bài</button><h2 style="margin-top:6px">📊 '+esc(r.ten)+'</h2><div class="sub">Mã '+esc(r.code)+'</div>'+
+  box.innerHTML='<div class="card"><button class="linkbtn back" onclick="'+quayLai+'">◀ <span>Danh sách bài</span></button><h2 style="margin-top:6px">📊 '+esc(r.ten)+'</h2><div class="sub">Mã '+esc(r.code)+'</div>'+
     '<div class="kpis"><div>Đã nộp<b>'+hs.length+'</b></div><div>Chưa làm<b>'+r.chua.length+'</b></div><div>Điểm TB<b>'+(diem.length?vn(tb):"–")+'</b></div><div>≥ 5 điểm<b>'+(diem.length?Math.round(diem.filter(d=>d>=5).length/diem.length*100)+"%":"–")+'</b></div></div>'+
     (hs.length?'<table class="kqt"><tr><th>#</th><th>Họ và tên</th><th>Lớp</th><th>Điểm</th><th>Vi phạm</th><th>Nộp lúc</th></tr>'+
       hs.map((o,i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(o.x.ten)+(o.lan>1?' <span class="hint">('+o.lan+' lần)</span>':'')+'</td><td>'+esc(o.x.lop)+'</td><td><b>'+(isNaN(o.d)?esc(o.x.diem):vn(o.d))+'</b></td><td'+(o.x.vp?' title="'+esc(o.x.vpct)+'" style="color:var(--red)"':'')+'>'+(o.x.vp||"")+'</td><td>'+esc(o.x.luc)+'</td></tr>').join("")+'</table>':'<div class="sub" style="margin-top:8px">Chưa có học sinh nào nộp bài.</div>')+
@@ -1414,7 +1421,7 @@ async function adDsGV(){
 function adFormGV(i){
   const g=i>=0?AD.gv[i]:{ten:"",email:"",lop:"",truong:"THPT Tân Lược",cho:true,qTao:true,qXoa:true,qWord:true,dong:0};
   const c=(id,on,t)=>'<label class="chk"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+t+'</label>';
-  $("adBody").innerHTML='<div class="card"><button class="linkbtn" onclick="adTab(2)">◀ Danh sách giáo viên</button><h2 style="margin-top:6px">'+(i>=0?"✏️ Sửa giáo viên":"➕ Thêm giáo viên")+'</h2>'+
+  $("adBody").innerHTML='<div class="card"><button class="linkbtn back" onclick="adTab(2)">◀ <span>Danh sách giáo viên</span></button><h2 style="margin-top:6px">'+(i>=0?"✏️ Sửa giáo viên":"➕ Thêm giáo viên")+'</h2>'+
     '<label for="gvTenF">Họ và tên</label><input id="gvTenF" type="text" maxlength="60" value="'+esc(g.ten)+'" placeholder="VD: Nguyễn Văn A">'+
     '<label for="gvMailF">Gmail</label><input id="gvMailF" type="email" value="'+esc(g.email)+'" placeholder="giaovien@gmail.com">'+
     '<label for="gvLopF">Lớp được giao</label><input id="gvLopF" type="text" value="'+esc(g.lop)+'" placeholder="VD: 12C1, 12C2 (hoặc TẤT CẢ)"><div class="hint">Cách nhau bằng dấu phẩy.</div>'+
@@ -1445,7 +1452,7 @@ async function adDsBai(){
   $("adBody").innerHTML='<div class="card"><h2>📝 Tất cả bài kiểm tra</h2><div class="sub">Của mọi giáo viên, mới nhất ở trên (tối đa 100 bài).</div><button class="btn full" style="margin-top:10px" onclick="adTaoBai()">➕ Tạo bài kiểm tra mới</button>'+(AD.bai.length?AD.bai.map(x=>{
     const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
     const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
-    let acts='<button class="btn" onclick="adKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button>'+
+    let acts='<button class="btn" onclick="adKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button>'+
       (khoa?'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>')+
       (x.tt!=="Đã xoá"?'<button class="btn danger" onclick="adDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>':'')+
       '<button class="btn danger" onclick="adXoaHan(\''+x.code+'\')">❌ Xoá hẳn</button>';
@@ -1521,6 +1528,26 @@ function adSuaTK(i){
       const r=await apiAD("adTK",{email:a.email,lam:"sua",ten:$("tkTen").value,lop:$("tkLop").value});if(r.daXuLy)return closeModal();
       if(!r.ok){$("tkErr").textContent=r.msg;return}closeModal();adTim()}}]);
 }
+
+/* =================== XEM TRƯỚC BÀI KIỂM TRA =================== */
+let XT=null;
+async function xemTruoc(code){
+  const ad=ROLE==="ad";openModal("👁 Đang bốc đề xem trước…","Chờ chút nhé.",[]);
+  const r=ad?await apiAD("adXemTruoc",{code:code}):await apiGV("gvXemTruoc",{code:code});closeModal();
+  if(r.daXuLy)return;if(r.expired){clearSession();return renderAuth("login",r.msg)}
+  if(!r.ok)return openModal("Chưa xem trước được",esc(r.msg),[{t:"OK",f:closeModal}]);
+  const da=XT?XT.da:false;
+  XT={code:code,ve:ad?"sAD":"sG",da:da,y:XT?XT.y:window.scrollY};
+  KT=null;submitted=false;clearInterval(tick);
+  exam2=r.q2;exam3=r.q3;ans2=Array(exam2.length).fill(null);ans3=exam3.map(()=>[null,null,null,null]);
+  $("who").textContent="👁 "+r.ten;$("mon").classList.add("hidden");timeLeft=(r.phut||45)*60;drawTime();
+  $("tab2").classList.toggle("hidden",!exam2.length);$("tab3").classList.toggle("hidden",!exam3.length);
+  $("xtBar").classList.remove("hidden");$("xtDA").textContent=XT.da?"🙈 Ẩn đáp án":"✅ Hiện đáp án";
+  part=exam2.length?2:3;idx=0;show("s2");render();
+}
+function xtDapAn(){XT.da=!XT.da;$("xtDA").textContent=XT.da?"🙈 Ẩn đáp án":"✅ Hiện đáp án";render()}
+function xtBocLai(){xemTruoc(XT.code)}
+function xtThoat(){const ve=XT?XT.ve:"s0",y=XT?XT.y:0;XT=null;$("xtBar").classList.add("hidden");$("mon").classList.remove("hidden");submitted=true;show(ve);window.scrollTo(0,y)}
 
 /* =================== KHỞI ĐỘNG =================== */
 khoiDongDangNhap();
