@@ -210,6 +210,12 @@ table.lv td:first-child{text-align:left}
 .seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.den{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:2px 10px 2px 8px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.den i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.den.xanh{background:#f1f8e9;color:#558b2f}.den.xanh i{background:#9ccc3c;box-shadow:0 0 0 2px #dcedc8}
+.den.cam{background:#fff3e0;color:#d84315}.den.cam i{background:#ef6c00;box-shadow:0 0 0 2px #ffe0b2}
+.den.do{background:#ffebee;color:#c62828}.den.do i{background:#e53935;box-shadow:0 0 0 2px #ffcdd2}
+.den.nhay i{animation:nhay 1.4s ease-in-out infinite}@keyframes nhay{0%,100%{box-shadow:0 0 0 2px #dcedc8}50%{box-shadow:0 0 0 6px rgba(156,204,60,.25)}}
 .gsk{border:1px solid;border-radius:20px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-left:4px;vertical-align:middle}.gsk.khoa{background:#fff3e0;color:#e65100;border-color:#ffb74d}.gsk.mo{background:#e8f5e9;color:#2e7d32;border-color:#81c784}.gsk:hover{filter:brightness(.95)}
 @media (max-width:420px){.g2f{grid-template-columns:1fr}}
 .hint{font-size:13px;color:var(--muted)}
@@ -1300,13 +1306,13 @@ async function gvDsBai(){
     const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
     let acts='<button class="btn" onclick="gvKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button><button class="btn sec" onclick="xuatWord(\''+x.code+'\')">📄 Xuất Word</button>';
     if(GV&&GV.qTao){
-      acts+=khoa?'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>';
       if(x.tt!=="Đã xoá")acts+='<button class="btn danger" onclick="gvDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>';
     }
     return '<div class="ktitem"><div class="tn">'+esc(x.ten)+'<span class="chip '+chip+'">'+esc(x.tt)+'</span></div>'+
       '<div class="mt">Mã <b>'+esc(x.code)+'</b> · '+(x.nguon==="Đề riêng"?"Đề riêng / Word":esc(nhanChuDe(x.chuDe)))+' · '+soCau+' · '+x.phut+' phút · '+x.soLan+' lần</div>'+
       '<div class="mt">Lớp: '+esc(x.lop)+(x.mo?' · mở '+esc(x.mo):'')+(x.dong?' · đóng '+esc(x.dong):'')+'</div>'+
       '<div class="mt">Đã nộp: <b>'+x.soNop+'</b>'+(x.tb!==null?' · Điểm TB: <b>'+vn(x.tb)+'</b>':'')+'</div>'+
+      '<div class="mt giaiseg">Bài làm cho HS: '+nutBai(x,"gvDoiTT",GV&&GV.qTao)+'</div>'+
       '<div class="mt giaiseg">Lời giải cho HS: '+nutGiai(x,"gv")+'</div>'+
       '<div class="acts">'+acts+'</div></div>'}).join("")+'</div>';
 }
@@ -1452,6 +1458,13 @@ async function adDongBo(){
 }
 
 /* ----- Bài kiểm tra ----- */
+function nutBai(x,fn,duoc){
+  const khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
+  const t=khoa?(x.tt==="Đã xoá"?'🔒 Đã xoá: HS không thấy bài':'🔒 Đang khoá: HS chưa làm được'):
+    (x.tt==="Chưa mở"?'🔓 Không khoá: chờ đến giờ mở':x.tt==="Đang mở"?'🔓 Đang mở: HS làm được':'🔓 Không khoá: đã quá giờ đóng');
+  if(!duoc)return '<span class="gsk '+(khoa?'khoa':'mo')+'" style="cursor:default">'+t+'</span>';
+  return '<button type="button" class="gsk '+(khoa?'khoa':'mo')+'" title="Bấm để '+(khoa?'mở':'khoá')+' bài" onclick="'+fn+'(\''+x.code+'\',\''+(khoa?'mo':'khoa')+'\')">'+t+'</button>';
+}
 function nutGiai(x,vt){
   const mo=x.giaiSom===true;
   return '<button type="button" class="gsk '+(mo?'mo':'khoa')+'" title="Bấm để '+(mo?'khoá':'mở')+' lời giải" onclick="doiGiai(\''+x.code+'\',\''+vt+'\','+(!mo)+')">'+(mo?'🔓 Đang mở: xem ngay sau khi nộp':'🔒 Đang khoá: chờ giờ đóng bài')+'</button>';
@@ -1471,7 +1484,6 @@ async function adDsBai(){
     const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
     const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
     let acts='<button class="btn" onclick="adKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button><button class="btn sec" onclick="xuatWord(\''+x.code+'\')">📄 Xuất Word</button>'+
-      (khoa?'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>')+
       (x.tt!=="Đã xoá"?'<button class="btn danger" onclick="adDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>':'')+
       '<button class="btn danger" onclick="adXoaHan(\''+x.code+'\')">❌ Xoá hẳn</button>';
     return '<div class="ktitem"><div class="tn">'+esc(x.ten)+'<span class="chip '+chip+'">'+esc(x.tt)+'</span></div>'+
@@ -1479,6 +1491,7 @@ async function adDsBai(){
       '<div class="mt">'+(x.nguon==="Đề riêng"?"Đề riêng / Word":esc(nhanChuDe(x.chuDe)))+' · '+soCau+' · '+x.phut+' phút · '+x.soLan+' lần</div>'+
       '<div class="mt">Lớp: '+esc(x.lop)+(x.mo?' · mở '+esc(x.mo):'')+(x.dong?' · đóng '+esc(x.dong):'')+'</div>'+
       '<div class="mt">Đã nộp: <b>'+x.soNop+'</b>'+(x.tb!==null?' · Điểm TB: <b>'+vn(x.tb)+'</b>':'')+'</div>'+
+      '<div class="mt giaiseg">Bài làm cho HS: '+nutBai(x,"adDoiTT",true)+'</div>'+
       '<div class="mt giaiseg">Lời giải cho HS: '+nutGiai(x,"ad")+'</div>'+
       '<div class="acts">'+acts+'</div></div>'}).join(""):'<div class="sub" style="margin-top:8px">Chưa có bài kiểm tra nào.</div>')+'</div>';
 }
@@ -1603,7 +1616,7 @@ async function guiNhapTK(){
 async function adTK(){
   adCho("Đang tải danh sách tài khoản…");
   const r=await apiAD("adDsTK");if(!r.ok)return adLoi(r,"adTab(4)");
-  AD.tk=r.ds;adVeTK();
+  AD.tk=r.ds;AD.lech=r.now?r.now-Date.now():0;adVeTK();
 }
 function adVeTK(){
   const f=AD.loc,ds=AD.tk,soGV=ds.filter(a=>a.gv).length,soHS=ds.length-soGV;
@@ -1625,11 +1638,21 @@ function adVeDs(){
   ds.sort((x,y)=>(!!y.gv-!!x.gv)||String(x.lop).localeCompare(String(y.lop),"vi",{numeric:true})||String(x.ten).split(" ").pop().localeCompare(String(y.ten).split(" ").pop(),"vi"));
   $("adKQ").innerHTML='<div class="sub" style="margin-top:8px">'+ds.length+' tài khoản</div>'+(ds.length?ds.map(a=>{
     const chip=a.tt==="Hoạt động"?"mo":a.tt==="Khoá"?"dong":"chua";
-    return '<div class="ktitem"><div class="tn">'+(a.gv?'👩‍🏫 ':'🎓 ')+esc(a.ten||"(chưa ghi tên)")+'<span class="chip '+chip+'">'+esc(a.tt||"–")+'</span></div>'+
+    return '<div class="ktitem"><div class="tn">'+(a.gv?'👩‍🏫 ':'🎓 ')+esc(a.ten||"(chưa ghi tên)")+(a.khongTK?'':denHD(a))+(a.tt==="Hoạt động"?'':'<span class="chip '+chip+'">'+esc(a.tt||"–")+'</span>')+'</div>'+
       '<div class="mt">'+esc(a.email)+(a.gv?' · <b>'+esc(a.gv)+'</b>':' · Lớp <b>'+esc(a.lop||"–")+'</b>')+(a.truong?' · '+esc(a.truong):'')+'</div>'+
-      (a.last?'<div class="mt">Đăng nhập gần nhất: '+esc(a.last)+'</div>':'')+
+      (a.last?'<div class="mt">Hoạt động gần nhất: '+esc(a.last)+'</div>':'')+
       (a.khongTK?'<div class="mt">Giáo viên đã được cấp quyền nhưng chưa đăng ký tài khoản trên app (đăng ký bằng Gmail này ở khung GIÁO VIÊN).</div>':
       '<div class="acts"><button class="btn sec" onclick="adLamTK('+a.i+',\'matkhau\')">🔑 Cấp lại MK</button><button class="btn sec" onclick="adLamTK('+a.i+',\'khoa\')">'+(a.tt==="Khoá"?"🔓 Mở khoá":"🔒 Khoá")+'</button><button class="btn sec" onclick="adSuaTK('+a.i+')">✏️ Sửa</button><button class="btn danger" onclick="adLamTK('+a.i+',\'xoa\')">🗑 Xoá</button></div>')+'</div>'}).join(""):'<div class="sub" style="margin-top:8px">Không có tài khoản nào phù hợp.</div>');
+}
+function denHD(a){
+  const now=Date.now()+(AD.lech||0),ms=a.lastMs?now-a.lastMs:Infinity,ph=ms/60000,ng=ms/864e5;
+  let c,t;
+  if(!a.lastMs){c="do";t="Chưa đăng nhập"}
+  else if(ph<=10){c="xanh nhay";t="Đang online"}
+  else if(ng<1){c="xanh";t=ph<60?Math.round(ph)+" phút trước":Math.floor(ph/60)+" giờ trước"}
+  else if(ng<=4){c="cam";t=Math.floor(ng)+" ngày chưa vào"}
+  else{c="do";t=Math.floor(ng)+" ngày chưa vào"}
+  return '<span class="den '+c+'"><i></i>'+t+'</span>';
 }
 function adLamTK(i,lam){
   const a=AD.tk[i];
