@@ -1493,40 +1493,60 @@ async function adKetQua(code){
 }
 
 /* ----- Tài khoản ----- */
-function adTK(){
-  $("adBody").innerHTML='<div class="card"><h2>👥 Tài khoản</h2><div class="sub">Tìm theo Gmail, họ tên hoặc lớp để cấp lại mật khẩu, khoá/mở khoá, sửa thông tin.</div>'+
-    '<form class="ktrow" onsubmit="event.preventDefault();adTim()"><input id="adQ" placeholder="VD: 12C2 hoặc nguyen" value="'+esc(AD.q)+'" autocomplete="off"><button class="btn" id="adQBtn" type="submit">Tìm</button></form>'+
-    '<div class="err-inline" id="adQErr"></div><div id="adKQ"></div></div>';
-  if(AD.q)adTim();else $("adQ").focus();
+AD.loc={nhom:"",lop:"",q:"",tt:""};
+async function adTK(){
+  adCho("Đang tải danh sách tài khoản…");
+  const r=await apiAD("adDsTK");if(!r.ok)return adLoi(r,"adTab(4)");
+  AD.tk=r.ds;adVeTK();
 }
-async function adTim(){
-  AD.q=$("adQ").value.trim();const b=$("adQBtn");b.disabled=true;$("adQErr").textContent="";
-  const r=await apiAD("adTimTK",{q:AD.q});if(r.daXuLy)return;b.disabled=false;
-  if(!r.ok){$("adQErr").textContent=r.msg;return}
-  AD.tk=r.ds;
-  $("adKQ").innerHTML=AD.tk.length?'<div class="sub" style="margin-top:8px">'+AD.tk.length+(AD.tk.length>=40?'+':'')+' tài khoản</div>'+AD.tk.map((a,i)=>{
+function adVeTK(){
+  const f=AD.loc,ds=AD.tk,soGV=ds.filter(a=>a.gv).length,soHS=ds.length-soGV;
+  const lops=[...new Set(ds.filter(a=>!a.gv).map(a=>a.lop||"(chưa ghi lớp)"))].sort((x,y)=>x.localeCompare(y,"vi",{numeric:true}));
+  const nut=(v,t)=>'<button class="btn '+(f.nhom===v?'':'sec')+'" onclick="AD.loc.nhom=\''+v+'\';adVeTK()">'+t+'</button>';
+  $("adBody").innerHTML='<div class="card"><h2>👥 Tài khoản</h2>'+
+    '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">'+nut("","Tất cả ("+ds.length+")")+nut("gv","👩‍🏫 Giáo viên ("+soGV+")")+nut("hs","🎓 Học sinh ("+soHS+")")+'</div>'+
+    '<div class="ktrow" style="margin-top:10px;gap:8px">'+
+      '<select id="adLop" onchange="AD.loc.lop=this.value;adVeDs()"'+(f.nhom==="gv"?' disabled':'')+'><option value="">Mọi lớp</option>'+lops.map(l=>'<option'+(f.lop===l?' selected':'')+'>'+esc(l)+'</option>').join("")+'</select>'+
+      '<select id="adTT" onchange="AD.loc.tt=this.value;adVeDs()"><option value="">Mọi trạng thái</option>'+["Hoạt động","Cần đổi MK","Chưa xác nhận","Khoá","Chưa đăng ký"].map(t=>'<option'+(f.tt===t?' selected':'')+'>'+t+'</option>').join("")+'</select></div>'+
+    '<input id="adQ" type="text" style="margin-top:8px;width:100%" placeholder="🔎 Tìm theo tên hoặc Gmail…" value="'+esc(f.q)+'" oninput="AD.loc.q=this.value;adVeDs()" autocomplete="off">'+
+    '<div id="adKQ"></div></div>';
+  adVeDs();
+}
+function boDau(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase()}
+function adVeDs(){
+  const f=AD.loc,q=boDau(f.q.trim());
+  let ds=AD.tk.map((a,i)=>Object.assign({i:i},a)).filter(a=>(!f.nhom||(f.nhom==="gv")===!!a.gv)&&(!f.lop||a.gv||(a.lop||"(chưa ghi lớp)")===f.lop)&&(!f.tt||a.tt===f.tt)&&(!q||boDau(a.ten+" "+a.email).includes(q)));
+  ds.sort((x,y)=>(!!y.gv-!!x.gv)||String(x.lop).localeCompare(String(y.lop),"vi",{numeric:true})||String(x.ten).split(" ").pop().localeCompare(String(y.ten).split(" ").pop(),"vi"));
+  $("adKQ").innerHTML='<div class="sub" style="margin-top:8px">'+ds.length+' tài khoản</div>'+(ds.length?ds.map(a=>{
     const chip=a.tt==="Hoạt động"?"mo":a.tt==="Khoá"?"dong":"chua";
-    return '<div class="ktitem"><div class="tn">'+esc(a.ten||"(chưa ghi tên)")+'<span class="chip '+chip+'">'+esc(a.tt||"–")+'</span></div>'+
-      '<div class="mt">'+esc(a.email)+' · Lớp <b>'+esc(a.lop||"–")+'</b>'+(a.truong?' · '+esc(a.truong):'')+'</div>'+(a.last?'<div class="mt">Đăng nhập gần nhất: '+esc(a.last)+'</div>':'')+
-      '<div class="acts"><button class="btn sec" onclick="adLamTK('+i+',\'matkhau\')">🔑 Cấp mật khẩu tạm</button><button class="btn sec" onclick="adLamTK('+i+',\'khoa\')">'+(a.tt==="Khoá"?"🔓 Mở khoá":"🔒 Khoá")+'</button><button class="btn sec" onclick="adSuaTK('+i+')">✏️ Sửa</button></div></div>'}).join(""):'<div class="sub" style="margin-top:8px">Không tìm thấy tài khoản nào.</div>';
+    return '<div class="ktitem"><div class="tn">'+(a.gv?'👩‍🏫 ':'🎓 ')+esc(a.ten||"(chưa ghi tên)")+'<span class="chip '+chip+'">'+esc(a.tt||"–")+'</span></div>'+
+      '<div class="mt">'+esc(a.email)+(a.gv?' · <b>'+esc(a.gv)+'</b>':' · Lớp <b>'+esc(a.lop||"–")+'</b>')+(a.truong?' · '+esc(a.truong):'')+'</div>'+
+      (a.last?'<div class="mt">Đăng nhập gần nhất: '+esc(a.last)+'</div>':'')+
+      (a.khongTK?'<div class="mt">Giáo viên đã được cấp quyền nhưng chưa đăng ký tài khoản trên app (đăng ký bằng Gmail này ở khung GIÁO VIÊN).</div>':
+      '<div class="acts"><button class="btn sec" onclick="adLamTK('+a.i+',\'matkhau\')">🔑 Cấp lại MK</button><button class="btn sec" onclick="adLamTK('+a.i+',\'khoa\')">'+(a.tt==="Khoá"?"🔓 Mở khoá":"🔒 Khoá")+'</button><button class="btn sec" onclick="adSuaTK('+a.i+')">✏️ Sửa</button><button class="btn danger" onclick="adLamTK('+a.i+',\'xoa\')">🗑 Xoá</button></div>')+'</div>'}).join(""):'<div class="sub" style="margin-top:8px">Không có tài khoản nào phù hợp.</div>');
 }
 function adLamTK(i,lam){
   const a=AD.tk[i];
   const chay=async()=>{closeModal();openModal("Đang xử lý…","Thầy chờ chút nhé.",[]);
     const r=await apiAD("adTK",{email:a.email,lam:lam});closeModal();if(r.daXuLy)return;
     if(!r.ok)return openModal("Chưa làm được",esc(r.msg),[{t:"OK",f:closeModal}]);
-    if(lam==="matkhau")openModal("🔑 Mật khẩu tạm",'Gửi mật khẩu này cho <b>'+esc(a.ten||a.email)+'</b>:<div class="mk">'+esc(r.mk)+'</div><div class="sub">Đăng nhập bằng mật khẩu tạm xong, app sẽ bắt đặt mật khẩu mới.</div>',[{t:"Xong",f:()=>{closeModal();adTim()}}]);
-    else {closeModal();adTim()}};
-  if(lam==="matkhau")return openModal("Cấp mật khẩu tạm?","Mật khẩu cũ của <b>"+esc(a.email)+"</b> sẽ không dùng được nữa và tài khoản bị đăng xuất trên mọi máy.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Cấp mật khẩu tạm",f:chay}]);
-  if(a.tt!=="Khoá")return openModal("Khoá tài khoản?","<b>"+esc(a.email)+"</b> sẽ không đăng nhập được cho tới khi mở khoá.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Khoá",c:"danger",f:chay}]);
+    if(lam==="matkhau"){a.tt="Cần đổi MK";adVeDs();return openModal("🔑 Mật khẩu tạm",'Gửi mật khẩu này cho <b>'+esc(a.ten||a.email)+'</b>:<div class="mk">'+esc(r.mk)+'</div><div class="sub">Đăng nhập bằng mật khẩu tạm xong, app sẽ bắt đặt mật khẩu mới.</div>',[{t:"Xong",f:closeModal}])}
+    if(lam==="xoa"){AD.tk.splice(i,1);adVeTK();return openModal("✅ Đã xoá",esc(r.msg),[{t:"OK",f:closeModal}])}
+    a.tt=r.tt||a.tt;adVeDs()};
+  const ai='<b>'+esc(a.ten||a.email)+'</b> ('+esc(a.email)+')';
+  if(lam==="matkhau")return openModal("🔑 Cấp lại mật khẩu?","Mật khẩu cũ của "+ai+" sẽ không dùng được nữa và tài khoản bị đăng xuất trên mọi máy.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Cấp mật khẩu tạm",f:chay}]);
+  if(lam==="xoa")return openModal("🗑 Xoá tài khoản?","Xoá hẳn tài khoản "+ai+". Người này phải <b>đăng ký lại</b> mới dùng được app. Kết quả bài làm cũ vẫn giữ trong bảng điểm.<br>Không hoàn tác được.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Xoá tài khoản",c:"danger",f:chay}]);
+  if(a.tt!=="Khoá")return openModal("🔒 Khoá tài khoản?",ai+" sẽ không đăng nhập được cho tới khi mở khoá.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Khoá",c:"danger",f:chay}]);
   chay();
 }
 function adSuaTK(i){
   const a=AD.tk[i];
   openModal("✏️ Sửa tài khoản",'<div class="sub">'+esc(a.email)+'</div><label for="tkTen">Họ và tên</label><input id="tkTen" type="text" value="'+esc(a.ten)+'"><label for="tkLop">Lớp</label><input id="tkLop" type="text" value="'+esc(a.lop)+'"><div class="err-inline" id="tkErr"></div>',
     [{t:"Thôi",c:"sec",f:closeModal},{t:"Lưu",f:async()=>{
-      const r=await apiAD("adTK",{email:a.email,lam:"sua",ten:$("tkTen").value,lop:$("tkLop").value});if(r.daXuLy)return closeModal();
-      if(!r.ok){$("tkErr").textContent=r.msg;return}closeModal();adTim()}}]);
+      const ten=$("tkTen").value,lop=$("tkLop").value;
+      const r=await apiAD("adTK",{email:a.email,lam:"sua",ten:ten,lop:lop});if(r.daXuLy)return closeModal();
+      if(!r.ok){$("tkErr").textContent=r.msg;return}
+      a.ten=ten.trim();a.lop=lop.trim().toUpperCase();closeModal();adVeTK()}}]);
 }
 
 /* =================== XEM TRƯỚC BÀI KIỂM TRA =================== */
