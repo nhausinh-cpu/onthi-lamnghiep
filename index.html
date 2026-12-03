@@ -1509,6 +1509,93 @@ async function adKetQua(code){
 
 /* ----- Tài khoản ----- */
 AD.loc={nhom:"",lop:"",q:"",tt:""};
+/* ----- Nhập tài khoản từ Excel ----- */
+let NHAP=null;
+function napXLSX(){
+  if(window.XLSX)return Promise.resolve();
+  return new Promise((ok,loi)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>loi(new Error("Không tải được bộ đọc Excel. Thầy kiểm tra mạng rồi thử lại."));document.head.appendChild(sc)});
+}
+function adNhapForm(){
+  NHAP={ds:[]};
+  $("adBody").innerHTML='<div class="card"><button class="linkbtn back" onclick="adVeTK()">◀ <span>Danh sách tài khoản</span></button><h2>📥 Nhập tài khoản từ Excel</h2>'+
+    '<div class="hint">File Excel (.xlsx, .xls) hoặc .csv, dòng đầu là tiêu đề cột: <b>Họ và tên</b> · <b>Gmail</b> · <b>Mật khẩu</b> (có thể để trống) · <b>Lớp</b> (không bắt buộc). Dòng nào để trống mật khẩu sẽ dùng mật khẩu mặc định bên dưới. <button type="button" class="linkbtn" onclick="taiMauTK()">Tải file mẫu</button></div>'+
+    '<label for="nFile">Chọn file</label><input id="nFile" type="file" accept=".xlsx,.xls,.csv" onchange="docFileTK(this.files[0])">'+
+    '<div class="g2f"><div><label for="nMK">Mật khẩu mặc định</label><input id="nMK" type="text" value="123456" maxlength="40" autocomplete="off" oninput="if(NHAP.ds.length)veNhapTK()"><div class="hint">Ít nhất 6 ký tự</div></div>'+
+    '<div><label for="nTruong">Trường</label><input id="nTruong" type="text" value="THPT Tân Lược" maxlength="80"></div></div>'+
+    '<label class="chk" style="margin-top:10px"><input type="checkbox" id="nDoi" checked> <span>Bắt buộc <b>đổi mật khẩu</b> ở lần đăng nhập đầu</span></label>'+
+    '<label class="chk"><input type="checkbox" id="nGhiDe"> <span>Gmail đã có tài khoản thì <b>cập nhật</b> họ tên, lớp và đặt lại mật khẩu (không chọn: bỏ qua)</span></label>'+
+    '<div id="nXem"></div></div>';
+}
+function boDauTK(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").trim()}
+async function taiMauTK(){
+  try{await napXLSX()}catch(e){return openModal("Lỗi",esc(e.message),[{t:"OK",f:closeModal}])}
+  const ws=XLSX.utils.aoa_to_sheet([["Họ và tên","Gmail","Mật khẩu","Lớp"],["Nguyễn Văn An","nguyenvanan@gmail.com","","12C2"],["Trần Thị Bình","tranthibinh@gmail.com","binh2026","12C3"]]);
+  ws["!cols"]=[{wch:26},{wch:32},{wch:14},{wch:8}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"TaiKhoan");XLSX.writeFile(wb,"mau_nhap_tai_khoan.xlsx");
+}
+async function docFileTK(f){
+  const box=$("nXem");if(!f)return;box.innerHTML='<div class="loading">Đang đọc file…</div>';
+  try{
+    await napXLSX();
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:false});
+    let h=-1,c={ten:0,email:1,mk:2,lop:3,truong:-1};
+    for(let i=0;i<Math.min(rows.length,10);i++){
+      const r=rows[i].map(boDauTK),fi=re=>r.findIndex(x=>re.test(x));
+      const e=fi(/gmail|e-?mail|thu dien tu/);
+      if(e>=0){h=i;c={ten:fi(/ho.*ten|^ten|hoc sinh|giao vien/),email:e,mk:fi(/mat khau|^mk$|pass/),lop:fi(/^lop/),truong:fi(/truong/)};break}
+    }
+    const ds=[];
+    rows.slice(h+1).forEach((r,i)=>{
+      const g=k=>c[k]>=0?String(r[c[k]]==null?"":r[c[k]]).trim():"";
+      let email=g("email").toLowerCase().replace(/\s+/g,"");
+      const ten=g("ten").replace(/\s+/g," ");
+      if(!email&&!ten)return;
+      if(email&&!email.includes("@"))email+="@gmail.com";
+      ds.push({dong:h+2+i,ten:ten,email:email,mk:g("mk"),lop:g("lop"),truong:g("truong")});
+    });
+    NHAP.ds=ds;veNhapTK();
+  }catch(e){box.innerHTML='<div class="err-inline">Không đọc được file: '+esc(e.message||String(e))+'</div>'}
+}
+function loiDongTK(x,mkMD,gap){
+  if(!x.ten)return"Thiếu họ tên";
+  if(!/^[a-z0-9._%+\-]+@gmail\.com$/.test(x.email))return"Gmail không hợp lệ";
+  if((x.mk||mkMD).length<6)return"Mật khẩu dưới 6 ký tự";
+  if(gap[x.email]++)return"Trùng Gmail trong file";
+  return"";
+}
+function veNhapTK(){
+  const ds=NHAP.ds,mkMD=$("nMK").value.trim(),gap={};ds.forEach(x=>gap[x.email]=0);
+  const daCo=new Set((AD.tk||[]).map(a=>String(a.email||"").toLowerCase()));
+  ds.forEach(x=>{x.loi=loiDongTK(x,mkMD,gap);x.co=daCo.has(x.email)});
+  const hop=ds.filter(x=>!x.loi),soLoi=ds.length-hop.length,soCo=hop.filter(x=>x.co).length;
+  if(!ds.length){$("nXem").innerHTML='<div class="err-inline">File không có dòng dữ liệu nào (cần cột Họ và tên, Gmail).</div>';return}
+  $("nXem").innerHTML='<div class="avail" style="margin-top:12px">Đọc được <b>'+ds.length+'</b> dòng: <b>'+hop.length+'</b> hợp lệ'+(soCo?' (trong đó <b>'+soCo+'</b> Gmail đã có tài khoản)':'')+(soLoi?' · <b style="color:#c62828">'+soLoi+' dòng lỗi</b> sẽ bỏ qua':'')+'.</div>'+
+    '<div class="tbl" style="max-height:340px;overflow:auto"><table><tr><th>Dòng</th><th>Họ và tên</th><th>Gmail</th><th>MK</th><th>Lớp</th><th>Ghi chú</th></tr>'+
+    ds.map(x=>'<tr'+(x.loi?' style="background:#ffebee"':'')+'><td>'+x.dong+'</td><td>'+esc(x.ten)+'</td><td>'+esc(x.email)+'</td><td>'+(x.mk?'riêng':'mặc định')+'</td><td>'+esc(x.lop)+'</td><td>'+(x.loi?'❌ '+x.loi:x.co?'⚠️ đã có TK':'✅')+'</td></tr>').join("")+'</table></div>'+
+    '<div class="err-inline" id="nErr"></div><button class="btn full" id="nBtn" onclick="guiNhapTK()"'+(hop.length?'':' disabled')+'>📥 Nhập '+hop.length+' tài khoản</button>';
+}
+async function guiNhapTK(){
+  const mkMD=$("nMK").value.trim(),err=$("nErr");err.textContent="";
+  if(mkMD.length<6){err.textContent="Mật khẩu mặc định cần ít nhất 6 ký tự.";$("nMK").focus();return}
+  veNhapTK();
+  const ds=NHAP.ds.filter(x=>!x.loi).map(x=>({dong:x.dong,ten:x.ten,email:x.email,mk:x.mk,lop:x.lop,truong:x.truong}));
+  const b=$("nBtn");b.disabled=true;
+  const tong={them:0,capNhat:0,boQua:[],loi:NHAP.ds.filter(x=>x.loi).map(x=>"Dòng "+x.dong+": "+x.loi)};
+  for(let i=0;i<ds.length;i+=50){
+    b.textContent="Đang nhập… "+Math.min(i+50,ds.length)+"/"+ds.length;
+    const r=await apiAD("adNhapTK",{ds:ds.slice(i,i+50),mkMacDinh:mkMD,truong:$("nTruong").value.trim(),batDoi:$("nDoi").checked,ghiDe:$("nGhiDe").checked},b);
+    if(r.daXuLy)return;
+    if(!r.ok){tong.loi.push("Lô "+(i/50+1)+": "+(r.msg||"lỗi máy chủ"));continue}
+    tong.them+=r.them||0;tong.capNhat+=r.capNhat||0;tong.boQua.push(...(r.boQua||[]));tong.loi.push(...(r.loi||[]));
+  }
+  const ds2=[...tong.boQua,...tong.loi];
+  openModal("✅ Đã nhập tài khoản",'<div>Tạo mới: <b>'+tong.them+'</b>'+(tong.capNhat?' · Cập nhật: <b>'+tong.capNhat+'</b>':'')+' · Bỏ qua / lỗi: <b>'+ds2.length+'</b></div>'+
+    ($("nDoi").checked?'<div class="hint">Học sinh đăng nhập bằng Gmail và mật khẩu được cấp, sau đó phải đặt mật khẩu mới.</div>':'')+
+    (ds2.length?'<div style="max-height:200px;overflow:auto;margin-top:8px;font-size:13px">'+ds2.map(esc).join("<br>")+'</div>':''),
+    [{t:"Xem danh sách tài khoản",f:()=>{closeModal();adTK()}}]);
+  b.disabled=false;b.textContent="📥 Nhập lại";
+}
 async function adTK(){
   adCho("Đang tải danh sách tài khoản…");
   const r=await apiAD("adDsTK");if(!r.ok)return adLoi(r,"adTab(4)");
@@ -1518,7 +1605,7 @@ function adVeTK(){
   const f=AD.loc,ds=AD.tk,soGV=ds.filter(a=>a.gv).length,soHS=ds.length-soGV;
   const lops=[...new Set(ds.filter(a=>!a.gv).map(a=>a.lop||"(chưa ghi lớp)"))].sort((x,y)=>x.localeCompare(y,"vi",{numeric:true}));
   const nut=(v,t)=>'<button class="btn '+(f.nhom===v?'':'sec')+'" onclick="AD.loc.nhom=\''+v+'\';adVeTK()">'+t+'</button>';
-  $("adBody").innerHTML='<div class="card"><h2>👥 Tài khoản</h2>'+
+  $("adBody").innerHTML='<div class="card"><h2>👥 Tài khoản</h2><button class="btn full" style="margin:4px 0 10px" onclick="adNhapForm()">📥 Nhập tài khoản từ file Excel</button>'+
     '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">'+nut("","Tất cả ("+ds.length+")")+nut("gv","👩‍🏫 Giáo viên ("+soGV+")")+nut("hs","🎓 Học sinh ("+soHS+")")+'</div>'+
     '<div class="ktrow" style="margin-top:10px;gap:8px">'+
       '<select id="adLop" onchange="AD.loc.lop=this.value;adVeDs()"'+(f.nhom==="gv"?' disabled':'')+'><option value="">Mọi lớp</option>'+lops.map(l=>'<option'+(f.lop===l?' selected':'')+'>'+esc(l)+'</option>').join("")+'</select>'+
