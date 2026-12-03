@@ -210,6 +210,11 @@ table.lv td:first-child{text-align:left}
 .seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lsbox{max-height:42vh;overflow:auto;border:1px solid #e0e0e0;border-radius:8px;margin-top:6px}
+.lstb{width:100%;border-collapse:collapse;font-size:14px}.lstb th,.lstb td{padding:5px 8px;border-bottom:1px solid #eee;text-align:left}.lstb th{background:#f1f8e9;position:sticky;top:0}
+.lstb tr.lslau td{background:#fff8e1}.lsdoi{color:#d84315}
+.lsdong{padding:4px 8px;border-bottom:1px solid #f2f2f2;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.lsx{font-size:13px;color:#78909c}.lsgio{font-variant-numeric:tabular-nums;color:#455a64;font-weight:600}.lsph{color:#90a4ae;font-size:12px;min-width:48px}
 .btn.tdon{background:#fff8e1;color:#e65100;border:1px solid #ffb74d}
 .tdsum{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:15px}.tdsum span{background:#f1f8e9;padding:4px 10px;border-radius:8px}
 .tdrow{display:flex;gap:8px}.tdrow input{flex:1;min-width:0}
@@ -698,6 +703,7 @@ function drawTime(){const t=Math.max(0,timeLeft),m=Math.floor(t/60),s=t%60;$("ti
 function showPart(p){part=p;idx=0;render();window.scrollTo(0,0)}
 function lvBadge(lv){return '<span class="badge b-'+lv+'">'+LVNAME[lv]+'</span>'}
 function render(){
+  if(KT&&!submitted){const vt=(part===2?"T":"D")+(idx+1);if(vt!==lsViTri){lsViTri=vt;ghiLS(vt,"x")}}
   $("tab2").classList.toggle("on",part===2);$("tab3").classList.toggle("on",part===3);
   const L="ABCD",n=part===2?exam2.length:exam3.length;
   if(part===2){const q=exam2[idx];
@@ -713,8 +719,8 @@ function navHtml(n){const last=idx===n-1;
   return '<div class="nav"><button class="btn sec" '+(idx===0&&part===2?'disabled':'')+' onclick="prev()">◀ Trước</button><button class="btn" onclick="next()">'+(last&&part===2?'Sang Đúng/Sai ▶':(last?'Nộp bài 📤':'Tiếp ▶'))+'</button></div>'}
 function prev(){if(idx>0)idx--;else if(part===3){part=2;idx=exam2.length-1}render();window.scrollTo(0,0)}
 function next(){const n=part===2?exam2.length:exam3.length;if(idx<n-1)idx++;else if(part===2){part=3;idx=0}else{submitExam();return}render();window.scrollTo(0,0)}
-function pick(i){ans2[idx]=i;render();ktLuuTam()}
-function pickTF(i,v){ans3[idx][i]=v;render();ktLuuTam()}
+function pick(i){if(ans2[idx]!==i)ghiLS("T"+(idx+1),"ABCD"[i]+(ans2[idx]!==null?"*":""));ans2[idx]=i;render();ktLuuTam()}
+function pickTF(i,v){const c=ans3[idx][i];if(c!==v)ghiLS("D"+(idx+1),"abcd"[i]+(v?"Đ":"S")+(c!==null?"*":""));ans3[idx][i]=v;render();ktLuuTam()}
 function renderPal(){const n=part===2?exam2.length:exam3.length;let h="";
   for(let i=0;i<n;i++){const done=part===2?ans2[i]!==null:ans3[i].every(x=>x!==null);h+='<button class="'+(done?'ans ':'')+(i===idx?'cur':'')+'" onclick="idx='+i+';render();window.scrollTo(0,0)">'+(i+1)+'</button>'}
   $("pal").style.gridTemplateColumns=part===2?"repeat(8,1fr)":"repeat(4,1fr)";$("pal").innerHTML=h}
@@ -929,20 +935,23 @@ function batDauKT(r){
   try{const s=JSON.parse(load(ktKey())||"null");if(s&&s.a2&&s.a2.length===ans2.length&&s.a3.length===ans3.length){ans2=s.a2;ans3=s.a3}}catch(e){}
   $("who").textContent=r.ten;
   part=exam2.length?2:3;idx=0;$("tab2").classList.toggle("hidden",!exam2.length);$("tab3").classList.toggle("hidden",!exam3.length);
+  LS=[];lsViTri="";
   show("s2");render();started=Date.now();giamSat.batDau();
   chayDongHo(()=>Math.floor((KT.han-(Date.now()+KT.lech))/1000));
   clearInterval(nhipKT);nhipKT=setInterval(guiNhip,20000);setTimeout(guiNhip,1500);
 }
 /* ----- Báo tiến độ cho thầy (20 giây/lần) + nhận lời nhắc ----- */
-let nhipKT=null,nhipBan=false;
+let nhipKT=null,nhipBan=false,LS=[],lsViTri="";
+function ghiLS(c,v){if(!KT||submitted)return;LS.push(Math.floor((Date.now()+(KT.lech||0))/1000)+","+c+","+v);if(LS.length>600)LS.splice(0,LS.length-600)}
 function tienDo(){
   const s2=ans2.map(x=>x===null?"0":"1").join(""),s3=ans3.map(r=>r.every(x=>x!==null)?"1":r.some(x=>x!==null)?"p":"0").join("");
   return{s:s2+"|"+s3,cur:(part===2?"T":"D")+(idx+1)};
 }
 async function guiNhip(){
   if(!KT||submitted||nhipBan){if(!KT||submitted)clearInterval(nhipKT);return}
-  nhipBan=true;const td=tienDo(),gs=giamSat.tomTat(),code=KT.code;
-  try{const r=await api("ktNhip",{token:TOKEN,code:code,s:td.s,cur:td.cur,vp:gs.tong,vpct:gs.chiTiet});
+  nhipBan=true;const td=tienDo(),gs=giamSat.tomTat(),code=KT.code,gui=LS.slice();
+  try{const r=await api("ktNhip",{token:TOKEN,code:code,s:td.s,cur:td.cur,vp:gs.tong,vpct:gs.chiTiet,ls:gui.join(";")});
+    if(r&&r.ok)LS.splice(0,gui.length);
     if(r&&r.ok&&r.nhac&&r.nhac.length){const k="nhac_da_"+code;let da=+(load(k)||0);
       r.nhac.sort((a,b)=>a.id-b.id).forEach(m=>{if(m.id>da){da=m.id;hienNhac(m.text)}});store(k,String(da))}}
   catch(e){}finally{nhipBan=false}
@@ -955,7 +964,7 @@ function hienNhac(t){
 function finishKT(hetGio){
   submitted=true;clearInterval(tick);clearInterval(nhipKT);giamSat.ketThuc();
   const gs=giamSat.tomTat();
-  const payload={token:TOKEN,code:KT.code,lan:KT.lan,a2:ans2,a3:ans3,vipham:gs.tong,vpct:gs.chiTiet||"Không"};
+  const payload={token:TOKEN,code:KT.code,lan:KT.lan,a2:ans2,a3:ans3,vipham:gs.tong,vpct:gs.chiTiet||"Không",lsMoi:LS.join(";")};
   store("kt_pending",JSON.stringify(payload));
   ktManKetQua('<h2>'+esc(KT.ten)+'</h2><div id="sendStatus" class="send wait">⏳ Đang nộp bài và chấm điểm… (có thể mất 10–20 giây, em đừng tắt trang)</div>'+
     (gs.tong?'<div class="warnbox" style="margin-top:8px">👁 Hệ thống đã ghi nhận: '+esc(gs.chiTiet)+'.</div>':''));
@@ -1520,7 +1529,7 @@ function veTD(){
       '<div class="mt">'+(tong?'Đã làm <b>'+xong+'/'+tong+'</b> câu'+(cu&&x.tt==="Đang làm"?' · đang ở câu <b>'+(cu[0]==="D"?"Đ/S ":"")+cu.slice(1)+'</b>':''):'')+(conLai!==null?' · còn '+conLai+' phút':'')+' '+ketNoi+'</div>'+
       (tong?'<div class="tdgrid">'+tn.map((c,i)=>o(c,i,"T")).join("")+(dsq.length?'<span class="tdsep"></span>'+dsq.map((c,i)=>o(c,i,"D")).join(""):'')+'</div>':'')+
       (x.vpct?'<div class="mt" style="color:#c62828">'+esc(x.vpct)+'</div>':'')+
-      (x.tt==="Đang làm"?'<div class="acts"><button class="btn sec" onclick="tdNhacRieng(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">📣 Nhắc riêng em này</button></div>':'')+'</div>'};
+      '<div class="acts">'+(x.tt==="Đang làm"?'<button class="btn sec" onclick="tdNhacRieng(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">📣 Nhắc riêng em này</button>':'')+'<button class="btn sec" onclick="tdLichSu(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">📜 Lịch sử làm bài</button></div></div>'};
   $(TD.box).innerHTML='<div class="card" id="tdWrap"><button class="linkbtn back" onclick="clearInterval(TD.hen);TD=null;'+(TD.vt==="ad"?'adDsBai()':'gvDsBai()')+'">◀ <span>Danh sách bài</span></button>'+
     '<h2>👀 '+esc(r.ten)+'</h2><div class="sub">Mã '+esc(r.code)+' · tự cập nhật 15 giây/lần · máy học sinh báo về 20 giây/lần</div>'+
     '<div class="tdsum"><span><b>'+lam.length+'</b> đang làm</span><span><b>'+nop.length+'</b> đã nộp</span>'+(khac.length?'<span><b>'+khac.length+'</b> hết giờ chưa nộp</span>':'')+'</div>'+
@@ -1538,6 +1547,35 @@ async function tdGuiNhac(email,text){
   if(!r.ok)return openModal("Chưa gửi được",esc(r.msg||"Lỗi"),[{t:"OK",f:closeModal}]);
   if(!email&&$("tdNhac"))$("tdNhac").value="";
   openModal("✅ Đã gửi lời nhắc",(email?"Em này":"Học sinh đang làm bài")+" sẽ thấy lời nhắc trong khoảng 20 giây.",[{t:"OK",f:closeModal}]);
+}
+async function tdLichSu(email,ten){
+  openModal("📜 "+esc(ten),'<div class="loading">Đang tải lịch sử…</div>',[{t:"Đóng",f:closeModal}]);
+  const goi=TD.vt==="ad"?apiAD:apiGV,r=await goi(TD.vt==="ad"?"adLichSu":"gvLichSu",{code:TD.code,email:email});
+  if(r.daXuLy)return;
+  if(!r.ok){$("mBody").innerHTML='<div class="err-inline">'+esc(r.msg||"Lỗi")+'</div>';return}
+  const ev=String(r.ls||"").split(";").filter(Boolean).map(z=>{const p=z.split(",");return{t:+p[0]*1000,c:p[1],v:p[2]||""}}).filter(e=>e.t&&e.c).sort((a,b)=>a.t-b.t);
+  if(!ev.length){$("mBody").innerHTML='<div class="sub">Chưa có lịch sử. Lịch sử chỉ ghi từ khi máy em tải bản app mới (máy báo về 20 giây/lần).</div>';return}
+  const ten2=c=>(c[0]==="D"?"Đ/S câu ":"Câu ")+c.slice(1),gio=t=>{const d=new Date(t);return [d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,"0")).join(":")};
+  const bd=r.bd||ev[0].t,ketThuc=r.tt==="Đang làm"?Math.min(Date.now()+(TD.lech||0),r.han||Infinity):ev[ev.length-1].t;
+  const q={};const Q=c=>q[c]||(q[c]={c:c,ms:0,chon:0,doi:0,cuoi:{}});
+  let dangO=null,tu=0;
+  ev.forEach(e=>{
+    if(e.v==="x"){if(dangO)Q(dangO).ms+=e.t-tu;dangO=e.c;tu=e.t;Q(e.c);return}
+    const o=Q(e.c);o.chon++;if(e.v.endsWith("*"))o.doi++;
+    const v=e.v.replace("*","");if(e.c[0]==="T")o.cuoi.x=v;else o.cuoi[v[0]]=v.slice(1);
+  });
+  if(dangO)Q(dangO).ms+=Math.max(0,ketThuc-tu);
+  const ds=Object.values(q).sort((a,b)=>(a.c[0]===b.c[0]?0:a.c[0]==="T"?-1:1)||(+a.c.slice(1))-(+b.c.slice(1)));
+  const giay=ms=>{const s=Math.round(ms/1000);return s<60?s+" giây":Math.floor(s/60)+" phút "+(s%60)+" giây"};
+  const cuoi=o=>o.c[0]==="T"?(o.cuoi.x||"–"):["a","b","c","d"].map(k=>k+":"+(o.cuoi[k]||"–")).join(" ");
+  const tb=ds.filter(o=>o.ms>0).map(o=>o.ms),lau=tb.length?tb.reduce((a,b)=>a+b,0)/tb.length*2.5:Infinity;
+  const mo=e=>e.v==="x"?'chuyển đến '+ten2(e.c):(e.c[0]==="T"?(e.v.endsWith("*")?'<b class="lsdoi">đổi sang '+e.v[0]+'</b>':'chọn <b>'+e.v+'</b>'):(e.v.endsWith("*")?'<b class="lsdoi">đổi ý '+e.v[0]+' → '+e.v.slice(1,-1)+'</b>':'ý '+e.v[0]+': <b>'+e.v.slice(1)+'</b>'));
+  $("mBody").innerHTML='<div class="sub">Lượt '+r.lan+' · '+esc(r.tt)+' · bắt đầu '+gio(bd)+' · '+ev.length+' thao tác</div>'+
+    '<div class="lsbox"><table class="lstb"><tr><th>Câu</th><th>Thời gian xem</th><th>Chọn / đổi</th><th>Đáp án cuối</th></tr>'+
+    ds.map(o=>'<tr'+(o.ms>lau?' class="lslau"':'')+'><td>'+ten2(o.c)+'</td><td>'+giay(o.ms)+'</td><td>'+o.chon+(o.doi?' / <b class="lsdoi">'+o.doi+' đổi</b>':'')+'</td><td>'+esc(cuoi(o))+'</td></tr>').join("")+'</table></div>'+
+    '<div class="hint">Dòng tô vàng: câu xem lâu bất thường (hơn 2,5 lần mức trung bình).</div>'+
+    '<h3 style="margin:12px 0 4px">Diễn biến từng thao tác</h3><div class="lsbox">'+
+    ev.map(e=>'<div class="lsdong"><span class="lsgio">'+gio(e.t)+'</span><span class="lsph">phút '+Math.max(0,Math.floor((e.t-bd)/60000))+'</span>'+(e.v==="x"?'<span class="lsx">'+mo(e)+'</span>':ten2(e.c)+': '+mo(e))+'</div>').join("")+'</div>';
 }
 function tdNhacRieng(email,ten){
   openModal("📣 Nhắc riêng "+esc(ten),'<input id="tdRieng" type="text" maxlength="200" style="width:100%" placeholder="VD: Em tập trung làm bài, không rời màn hình">',
