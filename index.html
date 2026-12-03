@@ -1225,19 +1225,21 @@ function gvLayHet(){const a=gvCoSan();$("gB").value=a.b;$("gH").value=a.h;$("gV"
 function gvTatCa(){const t=$("gTatCa").checked;document.querySelectorAll(".gLop").forEach(c=>{if(t)c.checked=false})}
 function gvLopDoi(){$("gTatCa").checked=![...document.querySelectorAll(".gLop")].some(c=>c.checked)}
 function gvForm(){
-  if(!GV)return;
-  if(!GV.qTao){$("gvBody").innerHTML='<div class="card"><div class="warnbox">Thầy/cô chưa được cấp quyền <b>tạo bài kiểm tra</b>. Liên hệ quản trị để được cấp quyền. Thầy/cô vẫn xem được kết quả ở mục <b>Bài đã ra</b>.</div></div>';return}
+  const ad=ROLE==="ad",G=ad?{lop:AD.lop||[],qTao:true}:GV,box=ad?"adBody":"gvBody";
+  if(ad)GF.nguon="bank";
+  if(!G)return;
+  if(!G.qTao){$("gvBody").innerHTML='<div class="card"><div class="warnbox">Thầy/cô chưa được cấp quyền <b>tạo bài kiểm tra</b>. Liên hệ quản trị để được cấp quyền. Thầy/cô vẫn xem được kết quả ở mục <b>Bài đã ra</b>.</div></div>';return}
   const so=(id,ten,v)=>'<div><input id="'+id+'" type="number" min="0" max="60" value="'+v+'" oninput="gvAvail()">'+ten+'</div>';
-  $("gvBody").innerHTML='<div class="card"><h2>➕ Ra đề kiểm tra</h2>'+
+  $(box).innerHTML='<div class="card">'+(ad?'<button class="linkbtn" onclick="adTab(3)">◀ Danh sách bài</button>':'')+'<h2>➕ Ra đề kiểm tra</h2>'+
     '<label for="gTen">Tên bài kiểm tra</label><input id="gTen" type="text" maxlength="90" placeholder="VD: Kiểm tra 15 phút – Bài 4, 5">'+
-    '<label>Nguồn câu hỏi</label><div class="seg" id="gSeg"><button type="button" class="'+(GF.nguon==="bank"?"on":"")+'" onclick="gvNguon(\'bank\')">📚 Ngân hàng câu hỏi</button><button type="button" class="'+(GF.nguon==="word"?"on":"")+'" onclick="gvNguon(\'word\')">📄 Đề Word của tôi</button></div>'+
+    '<label'+(ad?' style="display:none"':'')+'>Nguồn câu hỏi</label><div class="seg" id="gSeg"'+(ad?' style="display:none"':'')+'><button type="button" class="'+(GF.nguon==="bank"?"on":"")+'" onclick="gvNguon(\'bank\')">📚 Ngân hàng câu hỏi</button><button type="button" class="'+(GF.nguon==="word"?"on":"")+'" onclick="gvNguon(\'word\')">📄 Đề Word của tôi</button></div>'+
     '<div id="gNguonBox"></div><div class="avail" id="gAvail"></div>'+
     '<label>Số câu lấy vào đề</label><div class="g4">'+so("gB","Biết",5)+so("gH","Hiểu",10)+so("gV","Vận dụng",9)+so("gD","Đúng/Sai",4)+'</div>'+
     '<div class="hint" style="margin-top:4px">Mẫu nhanh: <button type="button" class="linkbtn" onclick="gvMau(5,10,9,4,50)">Đề thi (24 TN + 4 Đ/S, 50 phút)</button> · <button type="button" class="linkbtn" onclick="gvMau(4,4,2,0,15)">15 phút (10 câu)</button> · <button type="button" class="linkbtn" onclick="gvLayHet()">Lấy hết câu đã chọn</button></div>'+
     '<div class="g2f"><div><label for="gPhut">Thời gian làm (phút)</label><input id="gPhut" type="number" min="5" max="180" value="50"></div><div><label for="gLan">Số lần được làm</label><input id="gLan" type="number" min="1" max="20" value="1"></div></div>'+
     '<div class="g2f"><div><label for="gMo">Mở lúc</label><input id="gMo" type="datetime-local"><div class="hint">Để trống = mở ngay</div></div><div><label for="gDong">Đóng lúc</label><input id="gDong" type="datetime-local"><div class="hint">Để trống = không giới hạn</div></div></div>'+
-    '<label>Lớp được làm</label><div><label class="chk"><input type="checkbox" id="gTatCa" checked onchange="gvTatCa()"> Tất cả lớp của tôi</label>'+
-      GV.lop.map(l=>'<label class="chk"><input type="checkbox" class="gLop" value="'+esc(l)+'" onchange="gvLopDoi()"> '+esc(l)+'</label>').join("")+'</div>'+
+    '<label>Lớp được làm</label><div><label class="chk"><input type="checkbox" id="gTatCa" checked onchange="gvTatCa()"> Tất cả lớp'+(ad?'':' của tôi')+'</label>'+
+      G.lop.map(l=>'<label class="chk"><input type="checkbox" class="gLop" value="'+esc(l)+'" onchange="gvLopDoi()"> '+esc(l)+'</label>').join("")+'</div>'+
     '<label class="chk" style="margin-top:12px"><input type="checkbox" id="gKhoa"> <span>Tạo xong để <b>tạm khoá</b> (học sinh chưa thấy bài)</span></label>'+
     '<div class="err-inline" id="gErr"></div><button class="btn full" id="gBtn" onclick="gvTao()">✅ Tạo bài kiểm tra</button></div>';
   gvNguonVe();
@@ -1256,14 +1258,16 @@ async function gvTao(){
   if(dong&&dong<=(mo||Date.now())){err.textContent="Giờ đóng phải sau giờ mở và sau thời điểm hiện tại.";return}
   const lop=$("gTatCa").checked?[]:[...document.querySelectorAll(".gLop")].filter(c=>c.checked).map(c=>c.value);
   const b=$("gBtn");b.disabled=true;b.textContent="Đang tạo bài… (khoảng 10–30 giây)";
-  const r=await apiGV("gvTaoBai",Object.assign({ten:ten,nguon:GF.nguon,chuDe:Object.keys(GF.chon).join(","),word:GF.word,
-    phut:+$("gPhut").value||45,soLan:+$("gLan").value||1,mo:mo,dong:dong,lop:lop,khoa:$("gKhoa").checked},n),b);
+  const goi=Object.assign({ten:ten,nguon:GF.nguon,chuDe:Object.keys(GF.chon).join(","),word:GF.word,
+    phut:+$("gPhut").value||45,soLan:+$("gLan").value||1,mo:mo,dong:dong,lop:lop,khoa:$("gKhoa").checked},n);
+  const r=ROLE==="ad"?await apiAD("adTaoBai",goi,b):await apiGV("gvTaoBai",goi,b);
+  if(r.daXuLy)return;
   b.disabled=false;b.textContent="✅ Tạo bài kiểm tra";
   if(r.expired){clearSession();return renderAuth("login",r.msg)}
   if(!r.ok){err.textContent=r.msg||"Chưa tạo được bài.";return}
   openModal("✅ Đã tạo bài kiểm tra",'<div><b>'+esc(ten)+'</b></div><div class="bigcode">'+esc(r.code)+'</div>'+
     '<div>Học sinh vào app → mục <b>Bài kiểm tra</b> → chọn bài trong danh sách hoặc nhập mã <b>'+esc(r.code)+'</b>.'+($("gKhoa").checked?'<div class="warnbox">Bài đang <b>tạm khoá</b>. Vào <b>Bài đã ra</b> bấm <b>Mở</b> khi muốn cho học sinh làm.</div>':'')+'</div>',
-    [{t:"Ra đề khác",c:"sec",f:()=>{closeModal();$("gTen").value="";$("gTen").focus()}},{t:"Xem bài đã ra",f:()=>{closeModal();gvTab(2)}}]);
+    [{t:"Ra đề khác",c:"sec",f:()=>{closeModal();$("gTen").value="";$("gTen").focus()}},{t:"Xem bài đã ra",f:()=>{closeModal();if(ROLE==="ad")adTab(3);else gvTab(2)}}]);
 }
 
 /* ----- Bài đã ra ----- */
@@ -1438,12 +1442,13 @@ async function adDongBo(){
 async function adDsBai(){
   adCho("Đang tải danh sách bài…");const r=await apiAD("adDsBai");if(!r.ok)return adLoi(r,"adTab(3)");
   AD.bai=r.ds;
-  $("adBody").innerHTML='<div class="card"><h2>📝 Tất cả bài kiểm tra</h2><div class="sub">Của mọi giáo viên, mới nhất ở trên (tối đa 100 bài).</div>'+(AD.bai.length?AD.bai.map(x=>{
+  $("adBody").innerHTML='<div class="card"><h2>📝 Tất cả bài kiểm tra</h2><div class="sub">Của mọi giáo viên, mới nhất ở trên (tối đa 100 bài).</div><button class="btn full" style="margin-top:10px" onclick="adTaoBai()">➕ Tạo bài kiểm tra mới</button>'+(AD.bai.length?AD.bai.map(x=>{
     const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
     const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
     let acts='<button class="btn" onclick="adKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button>'+
       (khoa?'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>')+
-      (x.tt!=="Đã xoá"?'<button class="btn danger" onclick="adDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>':'');
+      (x.tt!=="Đã xoá"?'<button class="btn danger" onclick="adDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>':'')+
+      '<button class="btn danger" onclick="adXoaHan(\''+x.code+'\')">❌ Xoá hẳn</button>';
     return '<div class="ktitem"><div class="tn">'+esc(x.ten)+'<span class="chip '+chip+'">'+esc(x.tt)+'</span></div>'+
       '<div class="mt">👤 '+esc(x.nguoi)+' · Mã <b>'+esc(x.code)+'</b></div>'+
       '<div class="mt">'+(x.nguon==="Đề riêng"?"Đề riêng / Word":esc(nhanChuDe(x.chuDe)))+' · '+soCau+' · '+x.phut+' phút · '+x.soLan+' lần</div>'+
@@ -1460,6 +1465,19 @@ function adDoiTT(code,tt){
   if(tt==="xoa")return openModal("🗑 Xoá bài kiểm tra?","Xoá bài <b>"+esc(x.ten)+"</b> (mã "+esc(code)+"): học sinh không còn thấy bài. Kết quả đã nộp vẫn giữ, có thể <b>Mở lại</b> sau.",
     [{t:"Thôi",c:"sec",f:closeModal},{t:"Xoá bài",c:"danger",f:lam}]);
   lam();
+}
+async function adTaoBai(){
+  if(!AD.lop){adCho("Đang tải danh sách lớp…");const r=await apiAD("adTongQuan");if(!r.ok)return adLoi(r,"adTaoBai()");
+    AD.lop=r.lop.map(x=>x[0]).filter(l=>!/chưa ghi/.test(l))}
+  GF.chon={};GF.mo={};gvForm();window.scrollTo(0,0);
+}
+function adXoaHan(code){
+  const x=AD.bai.find(b=>b.code===code)||{ten:code};
+  openModal("❌ Xoá hẳn bài kiểm tra?","Bài <b>"+esc(x.ten)+"</b> (mã "+esc(code)+") sẽ bị <b>xoá khỏi hệ thống</b>, kể cả trong file của giáo viên, và <b>không lấy lại được</b>.<br>Kết quả học sinh đã nộp vẫn giữ trong bảng điểm.",
+    [{t:"Thôi",c:"sec",f:closeModal},{t:"Xoá hẳn",c:"danger",f:async()=>{closeModal();openModal("Đang xoá…","Thầy chờ chút nhé.",[]);
+      const r=await apiAD("adXoaHan",{code:code});closeModal();if(r.daXuLy)return;
+      if(!r.ok)return openModal("Chưa xoá được",esc(r.msg),[{t:"OK",f:closeModal}]);
+      adDsBai()}}]);
 }
 async function adKetQua(code){
   adCho("Đang tải kết quả…");window.scrollTo(0,0);
