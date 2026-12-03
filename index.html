@@ -189,6 +189,41 @@ table.lv td:first-child{text-align:left}
 .mon.bad{background:#c62828}
 @media print{body{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* vai trò đăng nhập */
+.role{display:flex;gap:8px;margin-bottom:12px}
+.role button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-size:17px;font-weight:700;font-family:inherit;color:var(--ink);cursor:pointer}
+.role button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
+/* ôn theo bài */
+.grp.bai2{color:#6a1b9a}
+.lessons{display:flex;flex-direction:column;gap:6px}
+.lesson{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:16px;color:var(--ink)}
+.lesson b{display:block;font-size:16px;line-height:1.35}.lesson span{font-size:14px;color:var(--muted)}
+.lesson.on{border-color:#6a1b9a;background:#f3e5f5}.lesson:disabled{opacity:.45}
+/* cổng giáo viên */
+#sG label{display:block;font-weight:700;margin-top:10px}
+#sG input[type=number],#sG input[type=datetime-local],#sG select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;margin:6px 0 4px;font-family:inherit;background:#fff}
+#sG label.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;margin:4px 12px 4px 0}
+#sG label.chk input{width:20px;height:20px}
+#sG label.chk.bai{display:flex;margin:6px 0 6px 6px}
+.seg{display:flex;gap:6px;margin:6px 0}.seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink)}
+.seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
+.g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.g2f{grid-template-columns:1fr}}
+.hint{font-size:13px;color:var(--muted)}
+#sG input.thieu{border-color:var(--red);background:#fff5f5}
+.avail{background:#f1f8e9;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}
+.gtp{border:1.5px solid var(--line);border-radius:10px;margin:6px 0;background:#fff}
+.gtp summary{padding:9px 10px;font-weight:700;cursor:pointer;list-style:none}.gtp summary::-webkit-details-marker{display:none}
+.gtp summary::before{content:"▸ ";color:var(--muted)}.gtp[open] summary::before{content:"▾ "}
+.gtp .in{padding:0 10px 8px}.gtp.co{border-color:var(--green)}.gtp .dem{font-weight:500;color:var(--green);font-size:14px}
+.bigcode{font-size:40px;font-weight:800;letter-spacing:6px;text-align:center;color:var(--green);margin:10px 0}
+table.kqt{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+table.kqt th,table.kqt td{border:1px solid var(--line);padding:6px 5px;text-align:center}
+table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.kpis div{background:#f1f8e9;border-radius:10px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}
+.kpis b{display:block;font-size:20px;color:var(--green)}
 </style>
 </head>
 <body>
@@ -229,7 +264,7 @@ table.lv td:first-child{text-align:left}
   </div>
   <div class="card hello">
     <div><b id="helloName">Xin chào</b><div class="sub" id="helloInfo"></div></div>
-    <div><button class="linkbtn" onclick="openProfile(true)">Sửa thông tin</button> · <button class="linkbtn" onclick="logout()">Đăng xuất</button></div>
+    <div><button class="linkbtn hidden" id="toGV" onclick="gvVeCong()">Cổng giáo viên</button><span class="hidden" id="toGVsep"> · </span><button class="linkbtn" onclick="openProfile(true)">Sửa thông tin</button> · <button class="linkbtn" onclick="logout()">Đăng xuất</button></div>
   </div>
   <div class="card ktcard">
     <h2>📝 Bài kiểm tra</h2>
@@ -248,11 +283,26 @@ table.lv td:first-child{text-align:left}
     <ul class="info">
       <li><b>Bước 1:</b> giải mã bằng game gắp thú.</li>
       <li><b>Bước 2:</b> đọc tóm tắt lí thuyết của chủ đề.</li>
+      <li><b>Ôn theo bài:</b> bấm vào một chủ đề rồi chọn bài muốn ôn. Số câu và thời gian tuỳ theo bài, điểm quy về thang 10.</li>
       <li><b>Bước 3:</b> làm bài trong <b>50 phút</b>: 24 câu trắc nghiệm (5 Biết · 10 Hiểu · 9 Vận dụng), mỗi câu 0,25 điểm; 4 câu Đúng/Sai, mỗi câu 1 điểm.</li>
     </ul>
   </div>
   <div class="err-inline" id="startErr"></div>
   <button class="btn full" onclick="goCaptcha()">Bắt đầu ▶</button>
+</div>
+
+<!-- G. CỔNG GIÁO VIÊN -->
+<div id="sG" class="wrap hidden">
+  <div class="hero">
+    <h1>Cổng giáo viên</h1>
+    <div class="sub">Ôn thi TN THPT – Công nghệ 12 · Ra đề và theo dõi kết quả</div>
+  </div>
+  <div class="card hello">
+    <div><b id="gvTen">Giáo viên</b><div class="sub" id="gvInfo"></div></div>
+    <div><button class="linkbtn" onclick="gvVaoHS()">Ôn tập như học sinh</button> · <button class="linkbtn" onclick="logout()">Đăng xuất</button></div>
+  </div>
+  <div class="tabs"><button class="tab on" id="gtab1" onclick="gvTab(1)">➕ Ra đề</button><button class="tab" id="gtab2" onclick="gvTab(2)">📋 Bài đã ra</button></div>
+  <div id="gvBody"></div>
 </div>
 
 <!-- 1. GẮP THÚ -->
@@ -344,7 +394,7 @@ const DSLV=["b","h","v","v"];
 const $=id=>document.getElementById(id);
 const B=window.BANK||{topics:[],tn:[],ds:[],lt:[]};
 const TOPIC={};B.topics.forEach(t=>TOPIC[t.id]=t);
-function show(id){if(id==="s0"&&TOKEN)setTimeout(ktTaiDS,0);["sA","sP","s0","s1","s1b","s2","s3"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("credit").classList.toggle("hidden",id==="s2");window.scrollTo(0,0)}
+function show(id){if(id==="s0"&&TOKEN)setTimeout(ktTaiDS,0);["sA","sP","s0","sG","s1","s1b","s2","s3"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("credit").classList.toggle("hidden",id==="s2");window.scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -432,21 +482,31 @@ function closeZoom(){$("zoom").classList.add("hidden")}
 
 /* =================== CHỌN CHỦ ĐỀ =================== */
 let sel=load("cn12_topic")||"";
+function lessonOf(code){const m=String(code||"").match(/:(\d+)$/);return m?"Bài "+m[1]:""}
+function inPool(q,code){return poolTopics(code).indexOf(q.t)>=0&&(!lessonOf(code)||q.l===lessonOf(code))}
 function poolTopics(code){
+  code=String(code||"").split(":")[0];
   if(code==="ALL")return B.topics.map(t=>t.id);
   if(code==="ALL-LN")return LN_IDS.slice();
   if(code==="ALL-TS")return B.topics.map(t=>t.id).filter(isTS);
   return [code];
 }
 function topicLabel(code){
+  if(lessonOf(code)){const b=String(code).split(":")[0];return lessonTitle(b,lessonOf(code))}
   return code==="ALL"?"Tổng hợp cả năm":code==="ALL-LN"?"Tổng hợp Lâm nghiệp":code==="ALL-TS"?"Tổng hợp Thuỷ sản":(TOPIC[code]?TOPIC[code].name:code);
 }
-function countQ(code){const ts=poolTopics(code);return B.tn.filter(q=>ts.indexOf(q.t)>=0).length}
+function countQ(code){return B.tn.filter(q=>inPool(q,code)).length}
 function renderTopics(){
   if(!B.topics.length){$("topicList").innerHTML='<div class="err-inline">Không tải được ngân hàng câu hỏi. Em kiểm tra mạng rồi tải lại trang.</div>';return}
-  const btn=(code,cls)=>'<button class="topic '+cls+(sel===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b><span>'+countQ(code)+' câu trắc nghiệm</span></button>';
-  let h='<div class="grp ln">🌲 Lâm nghiệp</div><div class="topics">'+LN_IDS.map(id=>btn(id,"ln")).join("")+'</div>';
-  h+='<div class="grp ts">🐟 Thuỷ sản</div><div class="topics">'+B.topics.filter(t=>isTS(t.id)).map(t=>btn(t.id,"ts")).join("")+'</div>';
+  const base=String(sel||"").split(":")[0];
+  const baiHTML=tid=>{if(base!==tid||!TOPIC[tid])return"";const ls=String(TOPIC[tid].lessons||"").split("\n").map(x=>x.trim()).filter(Boolean);
+    return '<div class="grp bai2">📖 Ôn theo bài – '+esc(TOPIC[tid].name)+'</div><div class="lessons">'+
+      '<button class="lesson'+(sel===tid?' on':'')+'" onclick="pickTopic(\''+tid+'\')"><b>Cả chủ đề</b><span>'+countQ(tid)+' câu trắc nghiệm</span></button>'+
+      ls.map(x=>{const n=(x.match(/^Bài\s*(\d+)/)||[])[1];if(!n)return"";const c=tid+":"+n,k=countQ(c);
+        return '<button class="lesson'+(sel===c?' on':'')+'" '+(k?'':'disabled ')+'onclick="pickTopic(\''+c+'\')"><b>'+esc(x)+'</b><span>'+k+' câu trắc nghiệm</span></button>'}).join("")+'</div>'};
+  const btn=(code,cls)=>'<button class="topic '+cls+(base===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b><span>'+countQ(code)+' câu trắc nghiệm</span></button>';
+  let h='<div class="grp ln">🌲 Lâm nghiệp</div><div class="topics">'+LN_IDS.map(id=>btn(id,"ln")).join("")+'</div>'+LN_IDS.map(baiHTML).join("");
+  h+='<div class="grp ts">🐟 Thuỷ sản</div><div class="topics">'+B.topics.filter(t=>isTS(t.id)).map(t=>btn(t.id,"ts")).join("")+'</div>'+B.topics.filter(t=>isTS(t.id)).map(t=>baiHTML(t.id)).join("");
   h+='<div class="grp th">📚 Tổng hợp</div><div class="topics">'+btn("ALL-LN","ln")+btn("ALL-TS","ts")+btn("ALL","")+'</div>';
   $("topicList").innerHTML=h;
 }
@@ -456,7 +516,7 @@ let student={name:"",cls:""};
 function goCaptcha(){
   if(!PROFILE||!PROFILE.name){openProfile(false);return}
   student.name=PROFILE.name;student.cls=PROFILE.cls;
-  if(!sel||!(sel.indexOf("ALL")===0||TOPIC[sel])){$("startErr").textContent="Em chọn một chủ đề ôn tập nhé.";window.scrollTo(0,$("topicList").offsetTop-80);return}
+  if(!sel||!(sel.indexOf("ALL")===0||TOPIC[String(sel).split(":")[0]])){$("startErr").textContent="Em chọn một chủ đề ôn tập nhé.";window.scrollTo(0,$("topicList").offsetTop-80);return}
   $("startErr").textContent="";
   show("s1");newCaptcha();startClaw();
 }
@@ -499,10 +559,10 @@ async function grab(){
 function confetti(){const ems=["🌲","🍃","🎉","⭐","🐟"];for(let i=0;i<24;i++){const c=document.createElement("div");c.className="confetti";c.textContent=ems[i%ems.length];c.style.left=Math.random()*100+"vw";c.style.animationDelay=(Math.random()*.8)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
 
 /* =================== LÍ THUYẾT =================== */
-function theoryHTML(ts,openFirst){
+function theoryHTML(ts,openFirst,lesson){
   const one=ts.length===1;
   return ts.map((tid,ti)=>{
-    const items=B.lt.filter(x=>x.t===tid);
+    const items=B.lt.filter(x=>x.t===tid&&(!lesson||x.l===lesson));
     let body="",lastBai="";
     items.forEach((x,k)=>{
       if(x.l!==lastBai){body+='<div class="bai">'+esc(lessonTitle(tid,x.l))+'</div>';lastBai=x.l}
@@ -524,7 +584,7 @@ function showTheory(){
   cancelAnimationFrame(raf);
   const ts=poolTopics(sel);
   $("thSub").textContent="Chủ đề: "+topicLabel(sel)+". Bấm vào từng mục để mở.";
-  $("theoryBox").innerHTML=theoryHTML(ts,true);
+  $("theoryBox").innerHTML=theoryHTML(ts,true,lessonOf(sel));
   show("s1b");
 }
 
@@ -537,23 +597,24 @@ function pickSpread(pool,n){
   return out;
 }
 function makeExam(){
-  const ts=poolTopics(sel);
-  const tn=B.tn.filter(q=>ts.indexOf(q.t)>=0);
+  const tn=B.tn.filter(q=>inPool(q,sel)),tot=EXAM.b+EXAM.h+EXAM.v,dung={};
   let qs=[];
-  ["b","h","v"].forEach(lv=>{qs=qs.concat(shuffle(pickSpread(tn.filter(q=>q.lv===lv),EXAM[lv])))});
+  ["b","h","v"].forEach(lv=>{const g=shuffle(pickSpread(tn.filter(q=>q.lv===lv),EXAM[lv]));g.forEach(q=>dung[q.id]=1);qs=qs.concat(g)});
+  if(qs.length<tot){qs=qs.concat(shuffle(tn.filter(q=>!dung[q.id])).slice(0,tot-qs.length));qs.sort((a,b)=>"bhv".indexOf(a.lv)-"bhv".indexOf(b.lv))}
   const exam2=qs.map(q=>{
     let ord=shuffle([0,1,2,3]);
     if(/^Cả /.test(q.o[3])){ord=shuffle([0,1,2]).concat(3)}
     return Object.assign({},q,{o:ord.map(k=>q.o[k]),a:ord.indexOf(q.a)});
   });
-  const exam3=pickSpread(B.ds.filter(q=>ts.indexOf(q.t)>=0),EXAM.ds);
+  const exam3=pickSpread(B.ds.filter(q=>inPool(q,sel)),EXAM.ds);
+  const diem=exam2.length*0.25+exam3.length;EXMIN=diem>=9.99?EXAM.minutes:Math.max(10,Math.round(EXAM.minutes*diem/10/5)*5);
   return {exam2,exam3};
 }
 
 /* =================== LÀM BÀI =================== */
-let exam2=[],exam3=[],ans2=[],ans3=[],part=2,idx=0,timeLeft=EXAM.minutes*60,tick=null,submitted=false,started=0;
+let EXMIN=EXAM.minutes,exam2=[],exam3=[],ans2=[],ans3=[],part=2,idx=0,timeLeft=EXAM.minutes*60,tick=null,submitted=false,started=0;
 function startQuiz(){
-  openModal("📋 Quy chế làm bài",
+  openModal("📋 Quy chế làm bài"+(lessonOf(sel)?" – "+esc(topicLabel(sel)):""),
     '<div>Trong lúc làm bài, hệ thống <b>tự động ghi lại</b>:</div>'+
     '<div class="warnbox">• Rời khỏi bài (chuyển tab, mở app khác, thoát toàn màn hình)<br>• Sao chép, dán, bôi đen nội dung đề<br>• Bấm phím chụp màn hình</div>'+
     '<div>Em làm bài trung thực, tự lực. Chúc em làm bài tốt!</div>',
@@ -565,7 +626,7 @@ function batDauLamBai(){
   ans2=Array(exam2.length).fill(null);ans3=exam3.map(()=>[null,null,null,null]);
   $("who").textContent=student.name+(student.cls?" · "+student.cls:"");
   show("s2");part=2;idx=0;render();started=Date.now();giamSat.batDau();
-  chayDongHo(()=>EXAM.minutes*60-Math.floor((Date.now()-started)/1000));
+  chayDongHo(()=>EXMIN*60-Math.floor((Date.now()-started)/1000));
 }
 function chayDongHo(conLai){
   clearInterval(tick);timeLeft=conLai();drawTime();
@@ -694,8 +755,8 @@ function finish(){
   let p3=0,c3=0;const sai3=[];
   exam3.forEach((q,i)=>{let k=0;const wrong=[];q.s.forEach((s,j)=>{const ok=ans3[i][j]===s.a;lv[DSLV[j]][1]++;if(ok){k++;lv[DSLV[j]][0]++}else wrong.push("abcd"[j]);addT(q.t,ok)});
     c3+=k;p3+=tfPoint(k);if(wrong.length)sai3.push(q.id+" ("+wrong.join(",")+")")});
-  const p2=c2*0.25,total=Math.round((p2+p3)*100)/100;
-  const used=Math.min(EXAM.minutes*60,Math.floor((Date.now()-started)/1000));
+  const p2=c2*0.25,diemMax=exam2.length*0.25+exam3.length,quyDoi=diemMax>0&&Math.abs(diemMax-10)>0.001,total=Math.round((quyDoi?(p2+p3)/diemMax*10:p2+p3)*100)/100;
+  const used=Math.min(EXMIN*60,Math.floor((Date.now()-started)/1000));
   const cmt=total>=8?"Xuất sắc! Em nắm rất chắc chủ đề này 🌟":total>=6.5?"Khá tốt! Xem lại các câu sai để hoàn thiện nhé 👍":total>=5?"Đạt yêu cầu. Em cần ôn thêm phần vận dụng 📚":"Cần cố gắng hơn. Em đọc lại lí thuyết và làm đề khác nhé 💪";
   const multi=Object.keys(byT).length>1;
   $("result").innerHTML='<h2>Kết quả bài làm</h2>'+
@@ -707,12 +768,13 @@ function finish(){
     '<div class="grid2"><div class="stat">Trắc nghiệm<b>'+c2+'/'+exam2.length+' câu</b>'+vn(p2)+' điểm</div><div class="stat">Đúng/Sai<b>'+c3+'/'+(exam3.length*4)+' ý</b>'+vn(p3)+' điểm</div></div>'+
     '<table class="lv"><tr><th>Mức độ</th><th>Đúng / Tổng</th></tr>'+["b","h","v"].map(k=>'<tr><td>'+LVNAME[k]+'</td><td>'+lv[k][0]+'/'+lv[k][1]+'</td></tr>').join("")+'</table>'+
     (multi?'<table class="lv"><tr><th>Chủ đề</th><th>Đúng / Tổng</th></tr>'+Object.keys(byT).map(t=>'<tr><td>'+esc(TOPIC[t].name)+'</td><td>'+byT[t][0]+'/'+byT[t][1]+'</td></tr>').join("")+'</table>':'')+
+    (quyDoi?'<div class="sub" style="margin-top:6px">Bài ôn theo bài có '+exam2.length+' câu trắc nghiệm, '+exam3.length+' câu Đúng/Sai: điểm thô '+vn(p2+p3)+'/'+vn(diemMax)+', quy về thang 10.</div>':'')+
     '<div class="sub" style="margin-top:8px">Cách tính điểm: trắc nghiệm mỗi câu đúng 0,25 điểm. Đúng/Sai mỗi câu: đúng 1 ý = 0,1 · 2 ý = 0,25 · 3 ý = 0,5 · 4 ý = 1,0 điểm.</div>'+
     '<h3>Bảng đáp án trắc nghiệm</h3><div class="keygrid">'+exam2.map((q,i)=>'<div class="'+(ans2[i]===q.a?'k-ok':'k-no')+'">'+(i+1)+'.'+"ABCD"[q.a]+'</div>').join("")+'</div>'+
     '<h3>Bảng đáp án Đúng/Sai</h3><table class="lv"><tr><th>Câu</th><th>a</th><th>b</th><th>c</th><th>d</th><th>Điểm</th></tr>'+
     exam3.map((q,i)=>{let k=0;const cells=q.s.map((s,j)=>{const ok=ans3[i][j]===s.a;if(ok)k++;return '<td class="'+(ok?'k-ok':'k-no')+'">'+(s.a?'Đ':'S')+'</td>'}).join("");return '<tr><td>'+(i+1)+'</td>'+cells+'<td>'+vn(tfPoint(k))+'</td></tr>'}).join("")+'</table>'+
     '<div class="sub" style="margin-top:6px">Ô xanh: em làm đúng · Ô đỏ: em làm sai hoặc bỏ trống.</div>';
-  $("theoryBox2").innerHTML=theoryHTML(poolTopics(sel),false);
+  $("theoryBox2").innerHTML=theoryHTML(poolTopics(sel),false,lessonOf(sel));
   show("s3");showReview(2);if(total>=8)confetti();
   lastPayload={token:TOKEN,name:student.name,cls:student.cls,topic:topicLabel(sel),total:total,p2:p2,p3:Math.round(p3*100)/100,
     c2:c2+"/"+exam2.length+" câu",c3:c3+"/"+(exam3.length*4)+" ý",
@@ -878,7 +940,9 @@ function togglePw(id,b){const i=$(id);i.type=i.type==="password"?"text":"passwor
 function emailField(){return '<label for="aEmail">Gmail</label><input id="aEmail" type="email" inputmode="email" autocomplete="username" placeholder="tenem@gmail.com" value="'+esc(AUTH.email)+'">'}
 function renderAuth(mode,msg,isOk){
   AUTH.mode=mode;let h="";
-  const tabs='<div class="auth-tabs"><button class="tab '+(mode==="login"?"on":"")+'" onclick="renderAuth(\'login\')">Đăng nhập</button><button class="tab '+(mode==="register"?"on":"")+'" onclick="renderAuth(\'register\')">Đăng ký</button></div>';
+  const role='<div class="role"><button type="button" class="'+(ROLE!=="gv"?"on":"")+'" onclick="chonVaiTro(\'hs\')">🎓 Học sinh</button><button type="button" class="'+(ROLE==="gv"?"on":"")+'" onclick="chonVaiTro(\'gv\')">👩‍🏫 Giáo viên</button></div>'+
+    (ROLE==="gv"?'<div class="sub" style="margin:-4px 0 10px">Giáo viên đăng nhập bằng Gmail đã được quản trị cấp quyền. Lần đầu thì bấm <b>Đăng ký</b> với Gmail đó.</div>':'');
+  const tabs=role+'<div class="auth-tabs"><button class="tab '+(mode==="login"?"on":"")+'" onclick="renderAuth(\'login\')">Đăng nhập</button><button class="tab '+(mode==="register"?"on":"")+'" onclick="renderAuth(\'register\')">Đăng ký</button></div>';
   if(mode==="login"){
     h=tabs+'<form onsubmit="event.preventDefault();doLogin()">'+emailField()+pwField("aPw","Mật khẩu","current-password")+
       '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">Đăng nhập</button></form>'+
@@ -914,7 +978,7 @@ function tickResend(){const b=$("aResend");if(!b)return;const left=Math.ceil((AU
 function loggedIn(r){
   TOKEN=r.token;store("cn12_token",TOKEN);setProfile(r.profile);
   if(r.needChangePw)return renderAuth("newpw");
-  if(r.needProfile)openProfile(false);else{renderTopics();show("s0")}
+  vaoSauDangNhap(r.needProfile);
 }
 async function doLogin(){
   const e=readEmail(),pw=$("aPw").value;
@@ -959,7 +1023,7 @@ async function doNewPw(){
   setBusy(true,"Đang lưu…");const r=await api("changepw",{token:TOKEN,password:pw});setBusy(false,"Lưu mật khẩu");
   if(r.expired){clearSession();return renderAuth("login",r.msg)}
   if(!r.ok)return aMsg(r.msg);
-  setProfile(r.profile);if(r.needProfile)openProfile(false);else{renderTopics();show("s0")}
+  setProfile(r.profile);vaoSauDangNhap(r.needProfile);
 }
 async function doResend(){
   const b=$("aResend");if(b)b.disabled=true;
@@ -991,19 +1055,217 @@ async function saveProfile(){
 }
 function clearSession(){TOKEN="";PROFILE=null;try{localStorage.removeItem("cn12_token")}catch(e){}}
 function logout(){
-  openModal("Đăng xuất","Em muốn đăng xuất khỏi tài khoản "+esc(PROFILE?PROFILE.email:"")+"?",[
+  openModal("Đăng xuất",(ROLE==="gv"?"Thầy/cô":"Em")+" muốn đăng xuất khỏi tài khoản "+esc(PROFILE?PROFILE.email:"")+"?",[
     {t:"Ở lại",c:"sec",f:closeModal},
-    {t:"Đăng xuất",c:"danger",f:()=>{closeModal();const t=TOKEN;clearSession();if(t)api("logout",{token:t});renderAuth("login")}}]);
+    {t:"Đăng xuất",c:"danger",f:()=>{closeModal();const t=TOKEN;clearSession();GV=null;if(t)api("logout",{token:t});renderAuth("login")}}]);
 }
 async function khoiDongDangNhap(){
   if(!TOKEN)return renderAuth("login");
   const r=await api("me",{token:TOKEN});
-  if(r.ok){setProfile(r.profile);if(r.needChangePw)return renderAuth("newpw");if(r.needProfile)openProfile(false);else{renderTopics();show("s0")}ktGuiLaiCho();return}
+  if(r.ok){setProfile(r.profile);if(r.needChangePw)return renderAuth("newpw");vaoSauDangNhap(r.needProfile);if(ROLE!=="gv")ktGuiLaiCho();return}
   if(r.expired){clearSession();return renderAuth("login",r.msg)}
   // lỗi mạng: vẫn cho vào nếu đã có hồ sơ lưu trên máy
   const cached=load("cn12_profile");
-  if(cached){try{setProfile(JSON.parse(cached));renderTopics();show("s0");return}catch(e){}}
+  if(cached&&ROLE!=="gv"){try{setProfile(JSON.parse(cached));renderTopics();show("s0");return}catch(e){}}
   renderAuth("login",r.msg);
+}
+
+/* =================== CỔNG GIÁO VIÊN =================== */
+let ROLE=load("cn12_role")==="gv"?"gv":"hs",GV=null,GVWORD=[],GVBAI=[];
+const GF={nguon:"bank",chon:{},mo:{},word:""};
+function chonVaiTro(r){ROLE=r;store("cn12_role",r);renderAuth(AUTH.mode==="register"?"register":"login")}
+function vaoSauDangNhap(needProfile){
+  if(ROLE==="gv")return gvVao();
+  if(needProfile)openProfile(false);else{renderTopics();show("s0")}
+}
+function gvVeCong(){ROLE="gv";store("cn12_role","gv");gvVao()}
+function gvVaoHS(){
+  ROLE="hs";store("cn12_role","hs");
+  $("toGV").classList.toggle("hidden",!GV);$("toGVsep").classList.toggle("hidden",!GV);
+  if(PROFILE&&PROFILE.name&&PROFILE.cls){renderTopics();show("s0")}else openProfile(false);
+}
+async function apiGV(action,data,nut){
+  // máy chủ đang đồng bộ (khoá bận) thì tự thử lại vài lần
+  for(let i=0;i<4;i++){
+    const r=await api(action,Object.assign({token:TOKEN},data||{}));
+    if(!r.ban)return r;
+    if(nut)nut.textContent="Máy chủ đang đồng bộ, chờ chút…";
+    await sleep(5000+Math.random()*3000);
+  }
+  return {ok:false,msg:"Máy chủ đang bận đồng bộ. Thầy/cô thử lại sau 1 phút."};
+}
+async function gvVao(){
+  show("sG");$("gvBody").innerHTML='<div class="card"><div class="loading">Đang tải thông tin giáo viên…</div></div>';
+  const r=await apiGV("gvInfo");
+  if(r.expired){clearSession();return renderAuth("login",r.msg)}
+  if(!r.ok){
+    $("gvTen").textContent="👩‍🏫 Giáo viên";$("gvInfo").textContent=PROFILE?PROFILE.email:"";
+    $("gvBody").innerHTML='<div class="card"><div class="err-inline">'+esc(r.msg)+'</div>'+
+      '<button class="btn full" style="margin-top:10px" onclick="gvVao()">Thử lại</button>'+
+      (r.khongPhaiGV?'<button class="btn sec full" style="margin-top:8px" onclick="gvVaoHS()">Vào ôn tập như học sinh</button>':'')+'</div>';
+    return;
+  }
+  GV=r.gv;GVWORD=r.word||[];
+  $("gvTen").textContent="👩‍🏫 "+GV.ten;
+  $("gvInfo").textContent=GV.email+" · Lớp: "+(GV.lop.length?GV.lop.join(", "):"chưa có học sinh");
+  gvTab(GV.qTao?1:2);
+}
+function gvTab(n){
+  $("gtab1").classList.toggle("on",n===1);$("gtab2").classList.toggle("on",n===2);
+  if(n===1)gvForm();else gvDsBai();
+  window.scrollTo(0,0);
+}
+
+/* ----- Ra đề ----- */
+function baiCua(tid){return String(TOPIC[tid]&&TOPIC[tid].lessons||"").split("\n").map(s=>(s.trim().match(/^Bài\s*(\d+)/)||[])[1]).filter(Boolean)}
+function gvKhop(q,tk){return tk.indexOf(q.t)>=0||tk.indexOf(q.t+":"+String(q.l||"").replace(/\D/g,""))>=0}
+function gvCoSan(){
+  if(GF.nguon==="word"){const w=GVWORD.find(x=>x.ten===GF.word);return w?{b:w.b,h:w.h,v:w.v,ds:w.ds}:{b:0,h:0,v:0,ds:0}}
+  const tk=Object.keys(GF.chon);if(!tk.length)return{b:0,h:0,v:0,ds:0};
+  const tn=B.tn.filter(q=>gvKhop(q,tk));
+  return{b:tn.filter(q=>q.lv==="b").length,h:tn.filter(q=>q.lv==="h").length,v:tn.filter(q=>q.lv==="v").length,ds:B.ds.filter(q=>gvKhop(q,tk)).length};
+}
+function gvCay(){
+  const nhom=[["🌲 Lâm nghiệp",B.topics.filter(t=>!isTS(t.id)),"ln"],["🐟 Thuỷ sản",B.topics.filter(t=>isTS(t.id)),"ts"]];
+  return '<div class="hint" style="margin:2px 0 4px">Bấm vào chủ đề để mở, rồi tích cả chủ đề hoặc từng bài. Chọn được nhiều chủ đề, nhiều bài.</div>'+
+    nhom.map(([ten,ts,cls])=>'<div class="grp '+cls+'">'+ten+'</div>'+ts.map(t=>{
+      const ls=baiCua(t.id),ca=!!GF.chon[t.id],soBai=ls.filter(n=>GF.chon[t.id+":"+n]).length;
+      const dem=ca?"cả chủ đề":soBai?soBai+" bài":"";
+      return '<details class="gtp'+(dem?' co':'')+'"'+(GF.mo[t.id]?' open':'')+' ontoggle="GF.mo[\''+t.id+'\']=this.open"><summary>'+esc(t.name)+(dem?' <span class="dem">✓ '+dem+'</span>':'')+'</summary><div class="in">'+
+        '<label class="chk bai"><input type="checkbox" '+(ca?'checked':'')+' onchange="gvChonCD(\''+t.id+'\',this.checked)"> <b>Cả chủ đề</b></label>'+
+        ls.map(n=>{const c=t.id+":"+n,k=B.tn.filter(q=>q.t===t.id&&q.l==="Bài "+n).length;
+          return '<label class="chk bai"><input type="checkbox" '+(ca||GF.chon[c]?'checked':'')+(ca?' disabled':'')+' onchange="gvChonBai(\''+c+'\',this.checked)"> '+esc(lessonTitle(t.id,"Bài "+n))+' <span class="hint">('+k+' câu)</span></label>'}).join("")+
+        '</div></details>'}).join("")).join("");
+}
+function gvChonCD(tid,on){baiCua(tid).forEach(n=>delete GF.chon[tid+":"+n]);if(on)GF.chon[tid]=1;else delete GF.chon[tid];GF.mo[tid]=true;gvNguonVe()}
+function gvChonBai(c,on){if(on)GF.chon[c]=1;else delete GF.chon[c];GF.mo[c.split(":")[0]]=true;gvNguonVe()}
+function gvNguon(n){GF.nguon=n;document.querySelectorAll("#gSeg button").forEach((b,i)=>b.classList.toggle("on",(i===0)===(n==="bank")));gvNguonVe()}
+function gvNguonVe(){
+  const box=$("gNguonBox");if(!box)return;
+  if(GF.nguon==="word"){
+    if(!GVWORD.length)box.innerHTML='<div class="warnbox">Kho đề Word của thầy/cô chưa có đề nào. Thầy/cô bỏ file Word vào thư mục nộp đề (link ở trang "Úp đề Word" trong file báo cáo), khoảng 10 phút sau đề sẽ hiện ở đây.</div>';
+    else{if(!GF.word||!GVWORD.some(w=>w.ten===GF.word))GF.word=GVWORD[0].ten;
+      box.innerHTML='<label for="gWord">Chọn đề Word</label><select id="gWord" onchange="GF.word=this.value;gvAvail()">'+GVWORD.map(w=>'<option value="'+esc(w.ten)+'"'+(w.ten===GF.word?' selected':'')+'>'+esc(w.ten)+' ('+(w.b+w.h+w.v)+' TN, '+w.ds+' Đ/S)</option>').join("")+'</select>'}
+  }else box.innerHTML=gvCay();
+  gvAvail();
+}
+function gvAvail(){
+  const a=gvCoSan(),el=$("gAvail");if(!el)return;
+  const co=a.b+a.h+a.v+a.ds;
+  el.innerHTML=co?'Có sẵn: <b>Biết '+a.b+'</b> · <b>Hiểu '+a.h+'</b> · <b>Vận dụng '+a.v+'</b> · <b>Đúng/Sai '+a.ds+'</b>'+(GF.nguon==="word"?' <span class="hint">(đề Word: để số câu = số có sẵn là lấy hết)</span>':''):
+    '<span class="hint">'+(GF.nguon==="word"?"Chưa có đề Word.":"Chưa chọn chủ đề / bài nào.")+'</span>';
+  [["gB","b"],["gH","h"],["gV","v"],["gD","ds"]].forEach(([id,k])=>{const i=$(id);if(i){i.max=a[k];i.classList.toggle("thieu",Number(i.value)>a[k])}});
+}
+function gvMau(b,h,v,d,ph){const a=gvCoSan();$("gB").value=Math.min(b,a.b||b);$("gH").value=Math.min(h,a.h||h);$("gV").value=Math.min(v,a.v||v);$("gD").value=Math.min(d,a.ds||d);$("gPhut").value=ph;gvAvail()}
+function gvLayHet(){const a=gvCoSan();$("gB").value=a.b;$("gH").value=a.h;$("gV").value=a.v;$("gD").value=a.ds;gvAvail()}
+function gvTatCa(){const t=$("gTatCa").checked;document.querySelectorAll(".gLop").forEach(c=>{if(t)c.checked=false})}
+function gvLopDoi(){$("gTatCa").checked=![...document.querySelectorAll(".gLop")].some(c=>c.checked)}
+function gvForm(){
+  if(!GV)return;
+  if(!GV.qTao){$("gvBody").innerHTML='<div class="card"><div class="warnbox">Thầy/cô chưa được cấp quyền <b>tạo bài kiểm tra</b>. Liên hệ quản trị để được cấp quyền. Thầy/cô vẫn xem được kết quả ở mục <b>Bài đã ra</b>.</div></div>';return}
+  const so=(id,ten,v)=>'<div><input id="'+id+'" type="number" min="0" max="60" value="'+v+'" oninput="gvAvail()">'+ten+'</div>';
+  $("gvBody").innerHTML='<div class="card"><h2>➕ Ra đề kiểm tra</h2>'+
+    '<label for="gTen">Tên bài kiểm tra</label><input id="gTen" type="text" maxlength="90" placeholder="VD: Kiểm tra 15 phút – Bài 4, 5">'+
+    '<label>Nguồn câu hỏi</label><div class="seg" id="gSeg"><button type="button" class="'+(GF.nguon==="bank"?"on":"")+'" onclick="gvNguon(\'bank\')">📚 Ngân hàng câu hỏi</button><button type="button" class="'+(GF.nguon==="word"?"on":"")+'" onclick="gvNguon(\'word\')">📄 Đề Word của tôi</button></div>'+
+    '<div id="gNguonBox"></div><div class="avail" id="gAvail"></div>'+
+    '<label>Số câu lấy vào đề</label><div class="g4">'+so("gB","Biết",5)+so("gH","Hiểu",10)+so("gV","Vận dụng",9)+so("gD","Đúng/Sai",4)+'</div>'+
+    '<div class="hint" style="margin-top:4px">Mẫu nhanh: <button type="button" class="linkbtn" onclick="gvMau(5,10,9,4,50)">Đề thi (24 TN + 4 Đ/S, 50 phút)</button> · <button type="button" class="linkbtn" onclick="gvMau(4,4,2,0,15)">15 phút (10 câu)</button> · <button type="button" class="linkbtn" onclick="gvLayHet()">Lấy hết câu đã chọn</button></div>'+
+    '<div class="g2f"><div><label for="gPhut">Thời gian làm (phút)</label><input id="gPhut" type="number" min="5" max="180" value="50"></div><div><label for="gLan">Số lần được làm</label><input id="gLan" type="number" min="1" max="20" value="1"></div></div>'+
+    '<div class="g2f"><div><label for="gMo">Mở lúc</label><input id="gMo" type="datetime-local"><div class="hint">Để trống = mở ngay</div></div><div><label for="gDong">Đóng lúc</label><input id="gDong" type="datetime-local"><div class="hint">Để trống = không giới hạn</div></div></div>'+
+    '<label>Lớp được làm</label><div><label class="chk"><input type="checkbox" id="gTatCa" checked onchange="gvTatCa()"> Tất cả lớp của tôi</label>'+
+      GV.lop.map(l=>'<label class="chk"><input type="checkbox" class="gLop" value="'+esc(l)+'" onchange="gvLopDoi()"> '+esc(l)+'</label>').join("")+'</div>'+
+    '<label class="chk" style="margin-top:12px"><input type="checkbox" id="gKhoa"> <span>Tạo xong để <b>tạm khoá</b> (học sinh chưa thấy bài)</span></label>'+
+    '<div class="err-inline" id="gErr"></div><button class="btn full" id="gBtn" onclick="gvTao()">✅ Tạo bài kiểm tra</button></div>';
+  gvNguonVe();
+}
+async function gvTao(){
+  const err=$("gErr");err.textContent="";
+  const ten=$("gTen").value.trim(),a=gvCoSan();
+  const n={nb:+$("gB").value||0,nh:+$("gH").value||0,nv:+$("gV").value||0,nds:+$("gD").value||0};
+  if(ten.length<3){err.textContent="Thầy/cô nhập tên bài kiểm tra.";$("gTen").focus();return}
+  if(GF.nguon==="bank"&&!Object.keys(GF.chon).length){err.textContent="Thầy/cô chọn ít nhất một chủ đề hoặc một bài.";return}
+  if(GF.nguon==="word"&&!GF.word){err.textContent="Chưa có đề Word để chọn.";return}
+  if(!(n.nb+n.nh+n.nv+n.nds)){err.textContent="Số câu đang bằng 0.";return}
+  const thieu=[["nb","b","Biết"],["nh","h","Hiểu"],["nv","v","Vận dụng"],["nds","ds","Đúng/Sai"]].filter(([k,c])=>n[k]>a[c]).map(([k,c,t])=>t+" (cần "+n[k]+", có "+a[c]+")");
+  if(thieu.length){err.textContent="Không đủ câu: "+thieu.join("; ")+". Thầy/cô giảm số câu hoặc chọn thêm bài.";return}
+  const mo=$("gMo").value?new Date($("gMo").value).getTime():"",dong=$("gDong").value?new Date($("gDong").value).getTime():"";
+  if(dong&&dong<=(mo||Date.now())){err.textContent="Giờ đóng phải sau giờ mở và sau thời điểm hiện tại.";return}
+  const lop=$("gTatCa").checked?[]:[...document.querySelectorAll(".gLop")].filter(c=>c.checked).map(c=>c.value);
+  const b=$("gBtn");b.disabled=true;b.textContent="Đang tạo bài… (khoảng 10–30 giây)";
+  const r=await apiGV("gvTaoBai",Object.assign({ten:ten,nguon:GF.nguon,chuDe:Object.keys(GF.chon).join(","),word:GF.word,
+    phut:+$("gPhut").value||45,soLan:+$("gLan").value||1,mo:mo,dong:dong,lop:lop,khoa:$("gKhoa").checked},n),b);
+  b.disabled=false;b.textContent="✅ Tạo bài kiểm tra";
+  if(r.expired){clearSession();return renderAuth("login",r.msg)}
+  if(!r.ok){err.textContent=r.msg||"Chưa tạo được bài.";return}
+  openModal("✅ Đã tạo bài kiểm tra",'<div><b>'+esc(ten)+'</b></div><div class="bigcode">'+esc(r.code)+'</div>'+
+    '<div>Học sinh vào app → mục <b>Bài kiểm tra</b> → chọn bài trong danh sách hoặc nhập mã <b>'+esc(r.code)+'</b>.'+($("gKhoa").checked?'<div class="warnbox">Bài đang <b>tạm khoá</b>. Vào <b>Bài đã ra</b> bấm <b>Mở</b> khi muốn cho học sinh làm.</div>':'')+'</div>',
+    [{t:"Ra đề khác",c:"sec",f:()=>{closeModal();$("gTen").value="";$("gTen").focus()}},{t:"Xem bài đã ra",f:()=>{closeModal();gvTab(2)}}]);
+}
+
+/* ----- Bài đã ra ----- */
+function nhanChuDe(cd){
+  return String(cd||"").split(/\s*,\s*/).filter(Boolean).map(t=>{
+    if(t==="ALL")return"Cả năm";const m=t.match(/^([A-Z]+):(\d+)$/);
+    if(m)return "Bài "+m[2];return TOPIC[t]?TOPIC[t].name:t}).join(", ");
+}
+async function gvDsBai(){
+  const box=$("gvBody");box.innerHTML='<div class="card"><div class="loading">Đang tải danh sách bài…</div></div>';
+  const r=await apiGV("gvDsBai");
+  if(r.expired){clearSession();return renderAuth("login",r.msg)}
+  if(!r.ok){box.innerHTML='<div class="card"><div class="err-inline">'+esc(r.msg)+'</div><button class="btn full" onclick="gvDsBai()">Thử lại</button></div>';return}
+  GVBAI=r.ds;
+  if(!GVBAI.length){box.innerHTML='<div class="card"><h2>📋 Bài đã ra</h2><div class="sub">Thầy/cô chưa ra bài kiểm tra nào.</div>'+(GV&&GV.qTao?'<button class="btn full" style="margin-top:10px" onclick="gvTab(1)">➕ Ra đề ngay</button>':'')+'</div>';return}
+  box.innerHTML='<div class="card"><h2>📋 Bài đã ra</h2><div class="sub">Mới nhất ở trên. Bấm <b>Kết quả</b> để xem điểm từng học sinh.</div>'+GVBAI.map(x=>{
+    const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
+    const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
+    let acts='<button class="btn" onclick="gvKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button>';
+    if(GV&&GV.qTao){
+      acts+=khoa?'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>';
+      if(x.tt!=="Đã xoá")acts+='<button class="btn danger" onclick="gvDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>';
+    }
+    return '<div class="ktitem"><div class="tn">'+esc(x.ten)+'<span class="chip '+chip+'">'+esc(x.tt)+'</span></div>'+
+      '<div class="mt">Mã <b>'+esc(x.code)+'</b> · '+(x.nguon==="Đề riêng"?"Đề riêng / Word":esc(nhanChuDe(x.chuDe)))+' · '+soCau+' · '+x.phut+' phút · '+x.soLan+' lần</div>'+
+      '<div class="mt">Lớp: '+esc(x.lop)+(x.mo?' · mở '+esc(x.mo):'')+(x.dong?' · đóng '+esc(x.dong):'')+'</div>'+
+      '<div class="mt">Đã nộp: <b>'+x.soNop+'</b>'+(x.tb!==null?' · Điểm TB: <b>'+vn(x.tb)+'</b>':'')+'</div>'+
+      '<div class="acts">'+acts+'</div></div>'}).join("")+'</div>';
+}
+function gvDoiTT(code,tt){
+  const x=GVBAI.find(b=>b.code===code)||{ten:code};
+  const lam=async()=>{closeModal();openModal("Đang cập nhật…","Thầy/cô chờ chút nhé.",[]);
+    const r=await apiGV("gvDoiTT",{code:code,tt:tt});closeModal();
+    if(r.expired){clearSession();return renderAuth("login",r.msg)}
+    if(!r.ok)return openModal("Chưa làm được",esc(r.msg),[{t:"OK",f:closeModal}]);
+    gvDsBai()};
+  if(tt==="xoa")return openModal("🗑 Xoá bài kiểm tra?","Xoá bài <b>"+esc(x.ten)+"</b> (mã "+esc(code)+"): học sinh không còn thấy bài. Kết quả đã nộp vẫn giữ. Thầy/cô có thể <b>Mở lại</b> sau.",
+    [{t:"Thôi",c:"sec",f:closeModal},{t:"Xoá bài",c:"danger",f:lam}]);
+  lam();
+}
+let GVKQ=null;
+async function gvKetQua(code){
+  const box=$("gvBody");box.innerHTML='<div class="card"><div class="loading">Đang tải kết quả…</div></div>';window.scrollTo(0,0);
+  const r=await apiGV("gvKetQua",{code:code});
+  if(r.expired){clearSession();return renderAuth("login",r.msg)}
+  if(!r.ok){box.innerHTML='<div class="card"><div class="err-inline">'+esc(r.msg)+'</div><button class="btn sec full" onclick="gvDsBai()">◀ Danh sách bài</button></div>';return}
+  GVKQ=r;
+  // mỗi học sinh lấy lần điểm cao nhất
+  const best={};r.ds.forEach(x=>{const k=x.ten+"|"+x.lop,d=Number(String(x.diem).replace(",","."));if(!best[k]||d>best[k].d)best[k]={x:x,d:d,lan:(best[k]?best[k].lan:0)+1};else best[k].lan++});
+  const hs=Object.values(best),diem=hs.map(o=>o.d).filter(d=>!isNaN(d));
+  const tb=diem.length?diem.reduce((a,b)=>a+b,0)/diem.length:0;
+  box.innerHTML='<div class="card"><button class="linkbtn" onclick="gvDsBai()">◀ Danh sách bài</button><h2 style="margin-top:6px">📊 '+esc(r.ten)+'</h2><div class="sub">Mã '+esc(r.code)+'</div>'+
+    '<div class="kpis"><div>Đã nộp<b>'+hs.length+'</b></div><div>Chưa làm<b>'+r.chua.length+'</b></div><div>Điểm TB<b>'+(diem.length?vn(tb):"–")+'</b></div><div>≥ 5 điểm<b>'+(diem.length?Math.round(diem.filter(d=>d>=5).length/diem.length*100)+"%":"–")+'</b></div></div>'+
+    (hs.length?'<table class="kqt"><tr><th>#</th><th>Họ và tên</th><th>Lớp</th><th>Điểm</th><th>Vi phạm</th><th>Nộp lúc</th></tr>'+
+      hs.map((o,i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(o.x.ten)+(o.lan>1?' <span class="hint">('+o.lan+' lần)</span>':'')+'</td><td>'+esc(o.x.lop)+'</td><td><b>'+(isNaN(o.d)?esc(o.x.diem):vn(o.d))+'</b></td><td'+(o.x.vp?' title="'+esc(o.x.vpct)+'" style="color:var(--red)"':'')+'>'+(o.x.vp||"")+'</td><td>'+esc(o.x.luc)+'</td></tr>').join("")+'</table>':'<div class="sub" style="margin-top:8px">Chưa có học sinh nào nộp bài.</div>')+
+    (r.chua.length?'<details class="gtp" style="margin-top:12px"><summary>Chưa làm bài ('+r.chua.length+' em)</summary><div class="in">'+r.chua.map(c=>esc(c.lop)+' – '+esc(c.ten)).join("<br>")+'</div></details>':'')+
+    (hs.length?'<button class="btn sec full" style="margin-top:12px" onclick="gvTaiCSV()">⬇ Tải bảng điểm (mở bằng Excel)</button>':'')+'</div>';
+}
+function gvTaiCSV(){
+  if(!GVKQ)return;
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  const rows=[["STT","Họ và tên","Lớp","Điểm","Trắc nghiệm","Đúng/Sai","Thời gian làm","Lần","Vi phạm","Chi tiết vi phạm","Nộp lúc"]].concat(
+    GVKQ.ds.map((x,i)=>[i+1,x.ten,x.lop,String(x.diem).replace(".",","),x.tn,x.ds,x.tg,x.lan,x.vp,x.vpct,x.luc]));
+  const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Diem_"+GVKQ.code+".csv";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 
 /* =================== KHỞI ĐỘNG =================== */
