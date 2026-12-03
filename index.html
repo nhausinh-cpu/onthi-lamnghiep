@@ -1708,7 +1708,7 @@ function adVeTK(){
   const f=AD.loc,ds=AD.tk,soGV=ds.filter(a=>a.gv).length,soHS=ds.length-soGV;
   const lops=[...new Set(ds.filter(a=>!a.gv).map(a=>a.lop||"(chưa ghi lớp)"))].sort((x,y)=>x.localeCompare(y,"vi",{numeric:true}));
   const nut=(v,t)=>'<button class="btn '+(f.nhom===v?'':'sec')+'" onclick="AD.loc.nhom=\''+v+'\';adVeTK()">'+t+'</button>';
-  $("adBody").innerHTML='<div class="card"><h2>👥 Tài khoản</h2><button class="btn full" style="margin:4px 0 10px" onclick="adNhapForm()">📥 Nhập tài khoản từ file Excel</button>'+
+  $("adBody").innerHTML='<div class="card"><h2>👥 Tài khoản</h2><div class="g2f" style="margin:4px 0 10px"><button class="btn" onclick="adNhapForm()">📥 Nhập tài khoản từ Excel</button><button class="btn sec" onclick="xuatTK()">📤 Xuất file tài khoản</button></div>'+
     '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap">'+nut("","Tất cả ("+ds.length+")")+nut("gv","👩‍🏫 Giáo viên ("+soGV+")")+nut("hs","🎓 Học sinh ("+soHS+")")+'</div>'+
     '<div class="ktrow" style="margin-top:10px;gap:8px">'+
       '<select id="adLop" onchange="AD.loc.lop=this.value;adVeDs()"'+(f.nhom==="gv"?' disabled':'')+'><option value="">Mọi lớp</option>'+lops.map(l=>'<option'+(f.lop===l?' selected':'')+'>'+esc(l)+'</option>').join("")+'</select>'+
@@ -1718,10 +1718,25 @@ function adVeTK(){
   adVeDs();
 }
 function boDau(x){return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase()}
-function adVeDs(){
+function dsTKLoc(){
   const f=AD.loc,q=boDau(f.q.trim());
   let ds=AD.tk.map((a,i)=>Object.assign({i:i},a)).filter(a=>(!f.nhom||(f.nhom==="gv")===!!a.gv)&&(!f.lop||a.gv||(a.lop||"(chưa ghi lớp)")===f.lop)&&(!f.tt||a.tt===f.tt)&&(!q||boDau(a.ten+" "+a.email).includes(q)));
   ds.sort((x,y)=>(!!y.gv-!!x.gv)||String(x.lop).localeCompare(String(y.lop),"vi",{numeric:true})||String(x.ten).split(" ").pop().localeCompare(String(y.ten).split(" ").pop(),"vi"));
+  return ds;
+}
+async function xuatTK(){
+  const ds=dsTKLoc();if(!ds.length)return openModal("Không có tài khoản","Bộ lọc hiện tại không có tài khoản nào để xuất.",[{t:"OK",f:closeModal}]);
+  try{await napXLSX()}catch(e){return openModal("Lỗi",esc(e.message),[{t:"OK",f:closeModal}])}
+  const now=Date.now()+(AD.lech||0);
+  const rows=[["STT","Họ và tên","Gmail","Lớp","Trường","Vai trò","Trạng thái","Hoạt động gần nhất","Số ngày chưa vào"]].concat(ds.map((a,i)=>[i+1,a.ten||"",a.email,a.lop||"",a.truong||"",a.gv||"Học sinh",a.tt||"",a.last||"",a.lastMs?Math.floor((now-a.lastMs)/864e5):"Chưa đăng nhập"]));
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:5},{wch:26},{wch:34},{wch:8},{wch:18},{wch:14},{wch:14},{wch:18},{wch:16}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"TaiKhoan");
+  const f=AD.loc,d=new Date(),ngay=String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
+  XLSX.writeFile(wb,"tai_khoan"+(f.nhom==="gv"?"_giao_vien":f.nhom==="hs"?"_hoc_sinh":"")+(f.lop?"_"+f.lop.replace(/[^\w]/g,""):"")+"_"+ngay+".xlsx");
+}
+function adVeDs(){
+  const f=AD.loc,q=boDau(f.q.trim());
+  const ds=dsTKLoc();
   $("adKQ").innerHTML='<div class="sub" style="margin-top:8px">'+ds.length+' tài khoản</div>'+(ds.length?ds.map(a=>{
     const chip=a.tt==="Hoạt động"?"mo":a.tt==="Khoá"?"dong":"chua";
     return '<div class="ktitem"><div class="tn">'+(a.gv?'👩‍🏫 ':'🎓 ')+esc(a.ten||"(chưa ghi tên)")+(a.khongTK?'':denHD(a))+(a.tt==="Hoạt động"?'':'<span class="chip '+chip+'">'+esc(a.tt||"–")+'</span>')+'</div>'+
