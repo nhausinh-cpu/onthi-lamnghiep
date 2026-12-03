@@ -224,6 +224,25 @@ table.kqt th,table.kqt td{border:1px solid var(--line);padding:6px 5px;text-alig
 table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.kpis div{background:#f1f8e9;border-radius:10px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}
 .kpis b{display:block;font-size:20px;color:var(--green)}
+.vaitro{display:grid;gap:12px}
+.vtcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;font-family:inherit;cursor:pointer;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.vtcard .ic{font-size:42px;line-height:1}.vtcard b{display:block;font-size:21px;letter-spacing:.5px}.vtcard span{font-size:15px;color:var(--muted)}
+.vtcard.hs{border-color:#81c784;background:linear-gradient(135deg,#f1f8e9,#fff)}.vtcard.hs b{color:var(--green)}
+.vtcard.gv{border-color:#64b5f6;background:linear-gradient(135deg,#e3f2fd,#fff)}.vtcard.gv b{color:#1565c0}
+.vtcard:active{transform:scale(.99)}
+.adlink{display:block;margin:14px auto 0;border:0;background:none;color:#78909c;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:underline}
+.khung{border-radius:14px;padding:12px 14px;margin:-4px -4px 14px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.khung h2{color:#fff;margin:0;font-size:20px}.khung button{white-space:nowrap;flex-shrink:0;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:14px;cursor:pointer}
+.khung.hs{background:linear-gradient(135deg,#2e7d32,#43a047)}.khung.gv{background:linear-gradient(135deg,#1565c0,#1e88e5)}.khung.ad{background:linear-gradient(135deg,#37474f,#546e7a)}
+#authCard.gv .btn.full{background:#1565c0}#authCard.ad .btn.full{background:#37474f}
+#authCard.gv .auth-tabs .tab.on{border-color:#1565c0;color:#1565c0}
+#sAD .hero{background:linear-gradient(135deg,#37474f,#546e7a 60%,#1565c0)}
+#sAD .tabs{overflow-x:auto}
+.adlist .ktitem .mt b{color:var(--ink)}
+.qchip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:12px;margin:2px 4px 0 0;background:#eceff1;color:#546e7a}.qchip.on{background:#c8e6c9;color:#1b5e20}
+#sAD label.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;margin:4px 12px 4px 0}
+.mk{font-size:30px;font-weight:800;letter-spacing:4px;text-align:center;color:#37474f;margin:8px 0;user-select:all}
+#mBody input[type=text]{width:100%}
 </style>
 </head>
 <body>
@@ -303,6 +322,20 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
   </div>
   <div class="tabs"><button class="tab on" id="gtab1" onclick="gvTab(1)">➕ Ra đề</button><button class="tab" id="gtab2" onclick="gvTab(2)">📋 Bài đã ra</button></div>
   <div id="gvBody"></div>
+</div>
+
+<!-- Q. QUẢN TRỊ -->
+<div id="sAD" class="wrap hidden">
+  <div class="hero">
+    <h1>🔑 Quản trị hệ thống</h1>
+    <div class="sub">Ôn thi TN THPT – Công nghệ 12 · Giáo viên, bài kiểm tra, tài khoản</div>
+  </div>
+  <div class="card hello">
+    <div><b>Quản trị viên</b><div class="sub">Phiên đăng nhập giữ trong 6 giờ</div></div>
+    <div><button class="linkbtn" onclick="renderAuth('adpw')">Đổi mật khẩu</button> · <button class="linkbtn" onclick="adThoat()">Đăng xuất</button></div>
+  </div>
+  <div class="tabs"><button class="tab on" id="atab1" onclick="adTab(1)">📊 Tổng quan</button><button class="tab" id="atab2" onclick="adTab(2)">👩‍🏫 Giáo viên</button><button class="tab" id="atab3" onclick="adTab(3)">📝 Bài KT</button><button class="tab" id="atab4" onclick="adTab(4)">👥 Tài khoản</button></div>
+  <div id="adBody"></div>
 </div>
 
 <!-- 1. GẮP THÚ -->
@@ -394,7 +427,7 @@ const DSLV=["b","h","v","v"];
 const $=id=>document.getElementById(id);
 const B=window.BANK||{topics:[],tn:[],ds:[],lt:[]};
 const TOPIC={};B.topics.forEach(t=>TOPIC[t.id]=t);
-function show(id){if(id==="s0"&&TOKEN)setTimeout(ktTaiDS,0);["sA","sP","s0","sG","s1","s1b","s2","s3"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("credit").classList.toggle("hidden",id==="s2");window.scrollTo(0,0)}
+function show(id){if(id==="s0"&&TOKEN)setTimeout(ktTaiDS,0);["sA","sP","s0","sG","sAD","s1","s1b","s2","s3"].forEach(s=>$(s).classList.toggle("hidden",s!==id));$("credit").classList.toggle("hidden",id==="s2");window.scrollTo(0,0)}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -940,8 +973,18 @@ function togglePw(id,b){const i=$(id);i.type=i.type==="password"?"text":"passwor
 function emailField(){return '<label for="aEmail">Gmail</label><input id="aEmail" type="email" inputmode="email" autocomplete="username" placeholder="tenem@gmail.com" value="'+esc(AUTH.email)+'">'}
 function renderAuth(mode,msg,isOk){
   AUTH.mode=mode;let h="";
-  const role='<div class="role"><button type="button" class="'+(ROLE!=="gv"?"on":"")+'" onclick="chonVaiTro(\'hs\')">🎓 Học sinh</button><button type="button" class="'+(ROLE==="gv"?"on":"")+'" onclick="chonVaiTro(\'gv\')">👩‍🏫 Giáo viên</button></div>'+
-    (ROLE==="gv"?'<div class="sub" style="margin:-4px 0 10px">Giáo viên đăng nhập bằng Gmail đã được quản trị cấp quyền. Lần đầu thì bấm <b>Đăng ký</b> với Gmail đó.</div>':'');
+  if(mode==="chon"){
+    $("authCard").className="card";
+    $("authCard").innerHTML='<h2 style="text-align:center">Em là ai?</h2><div class="sub" style="text-align:center;margin-bottom:14px">Chọn đúng khung để đăng nhập</div><div class="vaitro">'+
+      '<button class="vtcard hs" onclick="chonVaiTro(\'hs\')"><span class="ic">🎓</span><div><b>HỌC SINH</b><span>Ôn tập theo chủ đề, theo bài · Làm bài kiểm tra</span></div></button>'+
+      '<button class="vtcard gv" onclick="chonVaiTro(\'gv\')"><span class="ic">👩‍🏫</span><div><b>GIÁO VIÊN</b><span>Ra đề kiểm tra · Theo dõi kết quả học sinh</span></div></button></div>'+
+      '<button class="adlink" onclick="chonVaiTro(\'ad\')">🔑 Quản trị</button>';
+    return show("sA");
+  }
+  if(mode==="ad"||mode==="adpw")return renderAD(mode,msg,isOk);
+  const vt=ROLE==="gv"?"gv":"hs";
+  const khung='<div class="khung '+vt+'"><h2>'+(vt==="gv"?"👩‍🏫 Đăng nhập GIÁO VIÊN":"🎓 Đăng nhập HỌC SINH")+'</h2><button type="button" onclick="renderAuth(\'chon\')">◀ Chọn lại</button></div>';
+  const role=khung+(vt==="gv"?'<div class="sub" style="margin:-4px 0 10px">Đăng nhập bằng Gmail đã được quản trị cấp quyền giáo viên. Lần đầu thì bấm <b>Đăng ký</b> với Gmail đó.</div>':'');
   const tabs=role+'<div class="auth-tabs"><button class="tab '+(mode==="login"?"on":"")+'" onclick="renderAuth(\'login\')">Đăng nhập</button><button class="tab '+(mode==="register"?"on":"")+'" onclick="renderAuth(\'register\')">Đăng ký</button></div>';
   if(mode==="login"){
     h=tabs+'<form onsubmit="event.preventDefault();doLogin()">'+emailField()+pwField("aPw","Mật khẩu","current-password")+
@@ -967,7 +1010,8 @@ function renderAuth(mode,msg,isOk){
       '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">'+(reset?"Đổi mật khẩu":"Xác nhận")+'</button></form>'+
       '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="linkbtn" onclick="renderAuth(\'login\')">◀ Quay lại</button><button class="linkbtn" id="aResend" onclick="doResend()">Gửi lại mã</button></div>';
   }
-  $("authCard").innerHTML=h;show("sA");
+  if(mode!=="login"&&mode!=="register")h=khung+h;
+  $("authCard").className="card "+vt;$("authCard").innerHTML=h;show("sA");
   if(mode==="code")tickResend();
 }
 function aMsg(t,ok){const m=$("aMsg");if(m){m.textContent=t||"";m.className=ok?"ok-inline":"err-inline"}}
@@ -1060,7 +1104,8 @@ function logout(){
     {t:"Đăng xuất",c:"danger",f:()=>{closeModal();const t=TOKEN;clearSession();GV=null;if(t)api("logout",{token:t});renderAuth("login")}}]);
 }
 async function khoiDongDangNhap(){
-  if(!TOKEN)return renderAuth("login");
+  if(ROLE==="ad")return AD.tok?adVao():renderAuth("ad");
+  if(!TOKEN)return renderAuth(ROLE?"login":"chon");
   const r=await api("me",{token:TOKEN});
   if(r.ok){setProfile(r.profile);if(r.needChangePw)return renderAuth("newpw");vaoSauDangNhap(r.needProfile);if(ROLE!=="gv")ktGuiLaiCho();return}
   if(r.expired){clearSession();return renderAuth("login",r.msg)}
@@ -1071,9 +1116,9 @@ async function khoiDongDangNhap(){
 }
 
 /* =================== CỔNG GIÁO VIÊN =================== */
-let ROLE=load("cn12_role")==="gv"?"gv":"hs",GV=null,GVWORD=[],GVBAI=[];
+let ROLE=/^(hs|gv|ad)$/.test(load("cn12_role"))?load("cn12_role"):"",GV=null,GVWORD=[],GVBAI=[];
 const GF={nguon:"bank",chon:{},mo:{},word:""};
-function chonVaiTro(r){ROLE=r;store("cn12_role",r);renderAuth(AUTH.mode==="register"?"register":"login")}
+function chonVaiTro(r){ROLE=r;store("cn12_role",r);if(r==="ad")return AD.tok?adVao():renderAuth("ad");renderAuth("login")}
 function vaoSauDangNhap(needProfile){
   if(ROLE==="gv")return gvVao();
   if(needProfile)openProfile(false);else{renderTopics();show("s0")}
@@ -1246,12 +1291,15 @@ async function gvKetQua(code){
   const r=await apiGV("gvKetQua",{code:code});
   if(r.expired){clearSession();return renderAuth("login",r.msg)}
   if(!r.ok){box.innerHTML='<div class="card"><div class="err-inline">'+esc(r.msg)+'</div><button class="btn sec full" onclick="gvDsBai()">◀ Danh sách bài</button></div>';return}
+  kqVe(box,r,"gvDsBai()");
+}
+function kqVe(box,r,quayLai){
   GVKQ=r;
   // mỗi học sinh lấy lần điểm cao nhất
   const best={};r.ds.forEach(x=>{const k=x.ten+"|"+x.lop,d=Number(String(x.diem).replace(",","."));if(!best[k]||d>best[k].d)best[k]={x:x,d:d,lan:(best[k]?best[k].lan:0)+1};else best[k].lan++});
   const hs=Object.values(best),diem=hs.map(o=>o.d).filter(d=>!isNaN(d));
   const tb=diem.length?diem.reduce((a,b)=>a+b,0)/diem.length:0;
-  box.innerHTML='<div class="card"><button class="linkbtn" onclick="gvDsBai()">◀ Danh sách bài</button><h2 style="margin-top:6px">📊 '+esc(r.ten)+'</h2><div class="sub">Mã '+esc(r.code)+'</div>'+
+  box.innerHTML='<div class="card"><button class="linkbtn" onclick="'+quayLai+'">◀ Danh sách bài</button><h2 style="margin-top:6px">📊 '+esc(r.ten)+'</h2><div class="sub">Mã '+esc(r.code)+'</div>'+
     '<div class="kpis"><div>Đã nộp<b>'+hs.length+'</b></div><div>Chưa làm<b>'+r.chua.length+'</b></div><div>Điểm TB<b>'+(diem.length?vn(tb):"–")+'</b></div><div>≥ 5 điểm<b>'+(diem.length?Math.round(diem.filter(d=>d>=5).length/diem.length*100)+"%":"–")+'</b></div></div>'+
     (hs.length?'<table class="kqt"><tr><th>#</th><th>Họ và tên</th><th>Lớp</th><th>Điểm</th><th>Vi phạm</th><th>Nộp lúc</th></tr>'+
       hs.map((o,i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(o.x.ten)+(o.lan>1?' <span class="hint">('+o.lan+' lần)</span>':'')+'</td><td>'+esc(o.x.lop)+'</td><td><b>'+(isNaN(o.d)?esc(o.x.diem):vn(o.d))+'</b></td><td'+(o.x.vp?' title="'+esc(o.x.vpct)+'" style="color:var(--red)"':'')+'>'+(o.x.vp||"")+'</td><td>'+esc(o.x.luc)+'</td></tr>').join("")+'</table>':'<div class="sub" style="margin-top:8px">Chưa có học sinh nào nộp bài.</div>')+
@@ -1266,6 +1314,175 @@ function gvTaiCSV(){
   const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Diem_"+GVKQ.code+".csv";document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+
+
+/* =================== QUẢN TRỊ =================== */
+const AD={tok:load("cn12_ad"),bai:[],gv:[],tk:[],q:""};
+function renderAD(mode,msg,isOk){
+  const khung='<div class="khung ad"><h2>🔑 '+(mode==="ad"?"Đăng nhập QUẢN TRỊ":"Đổi mật khẩu quản trị")+'</h2><button type="button" onclick="'+(mode==="adpw"&&AD.tok&&!AD.phaiDoi?"adVao()":"adVeChon()")+'">◀ '+(mode==="adpw"&&AD.tok&&!AD.phaiDoi?"Quay lại":"Chọn lại")+'</button></div>';
+  let h;
+  if(mode==="ad")h=khung+'<form onsubmit="event.preventDefault();adDangNhap()"><input type="text" autocomplete="username" value="quantri" hidden>'+pwField("aPw","Mật khẩu quản trị","current-password")+
+    '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">Đăng nhập quản trị</button></form>';
+  else h=khung+(AD.phaiDoi?'<div class="warnbox">Đây là lần đầu đăng nhập bằng mật khẩu mặc định. Thầy đặt mật khẩu riêng để bảo vệ trang quản trị.</div>':'')+
+    '<form onsubmit="event.preventDefault();adDoiMK()"><input type="text" autocomplete="username" value="quantri" hidden>'+pwField("aPw0","Mật khẩu hiện tại","current-password")+pwField("aPw","Mật khẩu mới (ít nhất 8 ký tự, có chữ và số)","new-password")+pwField("aPw2","Nhập lại mật khẩu mới","new-password")+
+    '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">Lưu mật khẩu mới</button></form>';
+  $("authCard").className="card ad";$("authCard").innerHTML=h;show("sA");
+  const f=$(mode==="ad"?"aPw":"aPw0");if(f)setTimeout(()=>f.focus(),50);
+}
+function adVeChon(){ROLE="";store("cn12_role","");renderAuth("chon")}
+function adXoaPhien(){AD.tok="";AD.phaiDoi=false;try{localStorage.removeItem("cn12_ad")}catch(e){}}
+async function apiAD(action,data,nut){
+  for(let i=0;i<4;i++){
+    const r=await api(action,Object.assign({token:AD.tok},data||{}));
+    if(r.expired){adXoaPhien();renderAuth("ad",r.msg);return {ok:false,daXuLy:true}}
+    if(r.mustChange){AD.phaiDoi=true;renderAuth("adpw",r.msg);return {ok:false,daXuLy:true}}
+    if(!r.ban)return r;
+    if(nut)nut.textContent="Máy chủ đang đồng bộ, chờ chút…";
+    await sleep(5000+Math.random()*3000);
+  }
+  return {ok:false,msg:"Máy chủ đang bận đồng bộ. Thầy thử lại sau 1 phút."};
+}
+async function adDangNhap(){
+  const pw=$("aPw").value;if(!pw)return aMsg("Nhập mật khẩu quản trị.");
+  setBusy(true,"Đang kiểm tra…");const r=await api("adLogin",{pw:pw});setBusy(false,"Đăng nhập quản trị");
+  if(!r.ok)return aMsg(r.msg);
+  AD.tok=r.token;store("cn12_ad",r.token);ROLE="ad";store("cn12_role","ad");
+  if(r.mustChange){AD.phaiDoi=true;return renderAuth("adpw","Đăng nhập được rồi. Thầy đổi mật khẩu mặc định trước khi dùng.",true)}
+  adVao();
+}
+async function adDoiMK(){
+  const cu=$("aPw0").value,moi=$("aPw").value,moi2=$("aPw2").value;
+  if(!cu)return aMsg("Nhập mật khẩu hiện tại.");
+  if(moi.length<8||!/[A-Za-z]/.test(moi)||!/\d/.test(moi))return aMsg("Mật khẩu mới cần ít nhất 8 ký tự, có cả chữ và số.");
+  if(moi!==moi2)return aMsg("Hai lần nhập mật khẩu mới chưa giống nhau.");
+  setBusy(true,"Đang lưu…");const r=await apiAD("adDoiMK",{cu:cu,moi:moi});setBusy(false,"Lưu mật khẩu mới");
+  if(r.daXuLy)return;if(!r.ok)return aMsg(r.msg);
+  AD.phaiDoi=false;adVao();openModal("✅ Đã đổi mật khẩu","Từ lần sau, thầy đăng nhập quản trị bằng mật khẩu mới.",[{t:"OK",f:closeModal}]);
+}
+function adThoat(){openModal("Đăng xuất quản trị","Thoát khỏi trang quản trị?",[{t:"Ở lại",c:"sec",f:closeModal},{t:"Đăng xuất",c:"danger",f:()=>{closeModal();adXoaPhien();renderAuth("ad")}}])}
+function adVao(){if(!AD.tok)return renderAuth("ad");show("sAD");adTab(1)}
+function adTab(n){for(let i=1;i<=4;i++)$("atab"+i).classList.toggle("on",i===n);[adTongQuan,adDsGV,adDsBai,adTK][n-1]();window.scrollTo(0,0)}
+function adCho(t){$("adBody").innerHTML='<div class="card"><div class="loading">'+t+'</div></div>'}
+function adLoi(r,lai){if(r.daXuLy)return;$("adBody").innerHTML='<div class="card"><div class="err-inline">'+esc(r.msg||"Có lỗi.")+'</div><button class="btn full" style="margin-top:10px" onclick="'+lai+'">Thử lại</button></div>'}
+
+/* ----- Tổng quan ----- */
+async function adTongQuan(){
+  adCho("Đang tải số liệu…");const r=await apiAD("adTongQuan");if(!r.ok)return adLoi(r,"adTab(1)");
+  $("adBody").innerHTML='<div class="card"><h2>📊 Tổng quan</h2>'+
+    '<div class="kpis"><div>Học sinh<b>'+r.hs+'</b></div><div>Giáo viên<b>'+r.gv+'</b></div><div>Bài KT<b>'+r.tongBai+'</b></div><div>Đang mở<b>'+r.moBai+'</b></div></div>'+
+    '<div class="kpis"><div>Lượt ôn<b>'+r.ot.tong+'</b></div><div>Ôn 7 ngày<b>'+r.ot.tuan+'</b></div><div>Bài KT nộp<b>'+r.kt.tong+'</b></div><div>KT 7 ngày<b>'+r.kt.tuan+'</b></div></div>'+
+    '<div class="sub" style="margin-top:10px">Email còn gửi được hôm nay: <b>'+r.email+'</b> (mã xác nhận, lấy lại mật khẩu)</div>'+
+    (r.lop.length?'<h3 style="margin-top:14px">Học sinh theo lớp</h3><table class="kqt"><tr><th>Lớp</th><th>Số tài khoản</th></tr>'+r.lop.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>').join("")+'</table>':'')+'</div>';
+}
+
+/* ----- Giáo viên ----- */
+async function adDsGV(){
+  adCho("Đang tải danh sách giáo viên…");const r=await apiAD("adDsGV");if(!r.ok)return adLoi(r,"adTab(2)");
+  AD.gv=r.ds;
+  const q=(on,t)=>'<span class="qchip'+(on?' on':'')+'">'+(on?'✓ ':'✗ ')+t+'</span>';
+  $("adBody").innerHTML='<div class="card adlist"><h2>👩‍🏫 Giáo viên</h2><div class="sub">Giáo viên đăng ký tài khoản trên app bằng đúng Gmail này rồi chọn khung <b>GIÁO VIÊN</b> để đăng nhập.</div>'+
+    '<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="adFormGV(-1)">➕ Thêm giáo viên</button><button class="btn sec" id="adSyncBtn" onclick="adDongBo()">🔄 Đồng bộ ngay</button></div>'+
+    (AD.gv.length?AD.gv.map((g,i)=>'<div class="ktitem"><div class="tn">'+esc(g.ten)+'<span class="chip '+(g.cho?'mo':'dong')+'">'+(g.cho?'Đang hoạt động':'Tạm ngưng')+'</span></div>'+
+      '<div class="mt">'+esc(g.email)+(g.truong?' · '+esc(g.truong):'')+'</div><div class="mt">Lớp: <b>'+esc(g.lop||"–")+'</b></div>'+
+      '<div class="mt">'+q(g.qTao,"Tạo bài KT")+q(g.qXoa,"Xoá bài")+q(g.qWord,"Đề Word")+'</div>'+(g.ghiChu?'<div class="mt">'+esc(g.ghiChu)+'</div>':'')+
+      '<div class="acts"><button class="btn sec" onclick="adFormGV('+i+')">✏️ Sửa</button>'+(g.link?'<a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(g.link)+'">📄 File báo cáo</a>':'')+'</div></div>').join(""):'<div class="sub" style="margin-top:10px">Chưa có giáo viên nào.</div>')+'</div>';
+}
+function adFormGV(i){
+  const g=i>=0?AD.gv[i]:{ten:"",email:"",lop:"",truong:"THPT Tân Lược",cho:true,qTao:true,qXoa:true,qWord:true,dong:0};
+  const c=(id,on,t)=>'<label class="chk"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'> '+t+'</label>';
+  $("adBody").innerHTML='<div class="card"><button class="linkbtn" onclick="adTab(2)">◀ Danh sách giáo viên</button><h2 style="margin-top:6px">'+(i>=0?"✏️ Sửa giáo viên":"➕ Thêm giáo viên")+'</h2>'+
+    '<label for="gvTenF">Họ và tên</label><input id="gvTenF" type="text" maxlength="60" value="'+esc(g.ten)+'" placeholder="VD: Nguyễn Văn A">'+
+    '<label for="gvMailF">Gmail</label><input id="gvMailF" type="email" value="'+esc(g.email)+'" placeholder="giaovien@gmail.com">'+
+    '<label for="gvLopF">Lớp được giao</label><input id="gvLopF" type="text" value="'+esc(g.lop)+'" placeholder="VD: 12C1, 12C2 (hoặc TẤT CẢ)"><div class="hint">Cách nhau bằng dấu phẩy.</div>'+
+    '<label for="gvTruongF">Trường</label><input id="gvTruongF" type="text" value="'+esc(g.truong)+'">'+
+    '<label>Quyền</label><div>'+c("gvCho",g.cho,"Hoạt động (cho xem kết quả)")+c("gvTao",g.qTao,"Tạo bài KT")+c("gvXoa",g.qXoa,"Xoá / khoá bài")+c("gvWord",g.qWord,"Dùng đề Word")+'</div>'+
+    '<div class="err-inline" id="gvErrF"></div><button class="btn full" id="gvLuuF" onclick="adLuuGV('+(g.dong||0)+')">💾 Lưu</button></div>';
+}
+async function adLuuGV(dong){
+  const gv={dong:dong,ten:$("gvTenF").value,email:$("gvMailF").value,lop:$("gvLopF").value,truong:$("gvTruongF").value,
+    cho:$("gvCho").checked,qTao:$("gvTao").checked,qXoa:$("gvXoa").checked,qWord:$("gvWord").checked};
+  const b=$("gvLuuF");b.disabled=true;b.textContent="Đang lưu…";
+  const r=await apiAD("adLuuGV",{gv:gv},b);if(r.daXuLy)return;
+  b.disabled=false;b.textContent="💾 Lưu";
+  if(!r.ok){$("gvErrF").textContent=r.msg;return}
+  openModal("✅ Đã lưu",esc(r.msg),[{t:"OK",c:"sec",f:()=>{closeModal();adTab(2)}},{t:"🔄 Đồng bộ ngay",f:()=>{closeModal();adTab(2);setTimeout(adDongBo,300)}}]);
+}
+async function adDongBo(){
+  const b=$("adSyncBtn");if(b){b.disabled=true;b.textContent="Đang đồng bộ… (có thể mất 1 phút)"}
+  const r=await apiAD("adDongBo",{},b);if(r.daXuLy)return;
+  if(b){b.disabled=false;b.textContent="🔄 Đồng bộ ngay"}
+  openModal(r.ok?"✅ Xong":"Chưa xong",esc(r.msg),[{t:"OK",f:()=>{closeModal();if(r.ok)adTab(2)}}]);
+}
+
+/* ----- Bài kiểm tra ----- */
+async function adDsBai(){
+  adCho("Đang tải danh sách bài…");const r=await apiAD("adDsBai");if(!r.ok)return adLoi(r,"adTab(3)");
+  AD.bai=r.ds;
+  $("adBody").innerHTML='<div class="card"><h2>📝 Tất cả bài kiểm tra</h2><div class="sub">Của mọi giáo viên, mới nhất ở trên (tối đa 100 bài).</div>'+(AD.bai.length?AD.bai.map(x=>{
+    const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
+    const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
+    let acts='<button class="btn" onclick="adKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button>'+
+      (khoa?'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>')+
+      (x.tt!=="Đã xoá"?'<button class="btn danger" onclick="adDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>':'');
+    return '<div class="ktitem"><div class="tn">'+esc(x.ten)+'<span class="chip '+chip+'">'+esc(x.tt)+'</span></div>'+
+      '<div class="mt">👤 '+esc(x.nguoi)+' · Mã <b>'+esc(x.code)+'</b></div>'+
+      '<div class="mt">'+(x.nguon==="Đề riêng"?"Đề riêng / Word":esc(nhanChuDe(x.chuDe)))+' · '+soCau+' · '+x.phut+' phút · '+x.soLan+' lần</div>'+
+      '<div class="mt">Lớp: '+esc(x.lop)+(x.mo?' · mở '+esc(x.mo):'')+(x.dong?' · đóng '+esc(x.dong):'')+'</div>'+
+      '<div class="mt">Đã nộp: <b>'+x.soNop+'</b>'+(x.tb!==null?' · Điểm TB: <b>'+vn(x.tb)+'</b>':'')+'</div>'+
+      '<div class="acts">'+acts+'</div></div>'}).join(""):'<div class="sub" style="margin-top:8px">Chưa có bài kiểm tra nào.</div>')+'</div>';
+}
+function adDoiTT(code,tt){
+  const x=AD.bai.find(b=>b.code===code)||{ten:code};
+  const lam=async()=>{closeModal();openModal("Đang cập nhật…","Thầy chờ chút nhé.",[]);
+    const r=await apiAD("adDoiTT",{code:code,tt:tt});closeModal();if(r.daXuLy)return;
+    if(!r.ok)return openModal("Chưa làm được",esc(r.msg),[{t:"OK",f:closeModal}]);
+    adDsBai()};
+  if(tt==="xoa")return openModal("🗑 Xoá bài kiểm tra?","Xoá bài <b>"+esc(x.ten)+"</b> (mã "+esc(code)+"): học sinh không còn thấy bài. Kết quả đã nộp vẫn giữ, có thể <b>Mở lại</b> sau.",
+    [{t:"Thôi",c:"sec",f:closeModal},{t:"Xoá bài",c:"danger",f:lam}]);
+  lam();
+}
+async function adKetQua(code){
+  adCho("Đang tải kết quả…");window.scrollTo(0,0);
+  const r=await apiAD("adKetQua",{code:code});if(!r.ok)return adLoi(r,"adTab(3)");
+  kqVe($("adBody"),r,"adTab(3)");
+}
+
+/* ----- Tài khoản ----- */
+function adTK(){
+  $("adBody").innerHTML='<div class="card"><h2>👥 Tài khoản</h2><div class="sub">Tìm theo Gmail, họ tên hoặc lớp để cấp lại mật khẩu, khoá/mở khoá, sửa thông tin.</div>'+
+    '<form class="ktrow" onsubmit="event.preventDefault();adTim()"><input id="adQ" placeholder="VD: 12C2 hoặc nguyen" value="'+esc(AD.q)+'" autocomplete="off"><button class="btn" id="adQBtn" type="submit">Tìm</button></form>'+
+    '<div class="err-inline" id="adQErr"></div><div id="adKQ"></div></div>';
+  if(AD.q)adTim();else $("adQ").focus();
+}
+async function adTim(){
+  AD.q=$("adQ").value.trim();const b=$("adQBtn");b.disabled=true;$("adQErr").textContent="";
+  const r=await apiAD("adTimTK",{q:AD.q});if(r.daXuLy)return;b.disabled=false;
+  if(!r.ok){$("adQErr").textContent=r.msg;return}
+  AD.tk=r.ds;
+  $("adKQ").innerHTML=AD.tk.length?'<div class="sub" style="margin-top:8px">'+AD.tk.length+(AD.tk.length>=40?'+':'')+' tài khoản</div>'+AD.tk.map((a,i)=>{
+    const chip=a.tt==="Hoạt động"?"mo":a.tt==="Khoá"?"dong":"chua";
+    return '<div class="ktitem"><div class="tn">'+esc(a.ten||"(chưa ghi tên)")+'<span class="chip '+chip+'">'+esc(a.tt||"–")+'</span></div>'+
+      '<div class="mt">'+esc(a.email)+' · Lớp <b>'+esc(a.lop||"–")+'</b>'+(a.truong?' · '+esc(a.truong):'')+'</div>'+(a.last?'<div class="mt">Đăng nhập gần nhất: '+esc(a.last)+'</div>':'')+
+      '<div class="acts"><button class="btn sec" onclick="adLamTK('+i+',\'matkhau\')">🔑 Cấp mật khẩu tạm</button><button class="btn sec" onclick="adLamTK('+i+',\'khoa\')">'+(a.tt==="Khoá"?"🔓 Mở khoá":"🔒 Khoá")+'</button><button class="btn sec" onclick="adSuaTK('+i+')">✏️ Sửa</button></div></div>'}).join(""):'<div class="sub" style="margin-top:8px">Không tìm thấy tài khoản nào.</div>';
+}
+function adLamTK(i,lam){
+  const a=AD.tk[i];
+  const chay=async()=>{closeModal();openModal("Đang xử lý…","Thầy chờ chút nhé.",[]);
+    const r=await apiAD("adTK",{email:a.email,lam:lam});closeModal();if(r.daXuLy)return;
+    if(!r.ok)return openModal("Chưa làm được",esc(r.msg),[{t:"OK",f:closeModal}]);
+    if(lam==="matkhau")openModal("🔑 Mật khẩu tạm",'Gửi mật khẩu này cho <b>'+esc(a.ten||a.email)+'</b>:<div class="mk">'+esc(r.mk)+'</div><div class="sub">Đăng nhập bằng mật khẩu tạm xong, app sẽ bắt đặt mật khẩu mới.</div>',[{t:"Xong",f:()=>{closeModal();adTim()}}]);
+    else {closeModal();adTim()}};
+  if(lam==="matkhau")return openModal("Cấp mật khẩu tạm?","Mật khẩu cũ của <b>"+esc(a.email)+"</b> sẽ không dùng được nữa và tài khoản bị đăng xuất trên mọi máy.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Cấp mật khẩu tạm",f:chay}]);
+  if(a.tt!=="Khoá")return openModal("Khoá tài khoản?","<b>"+esc(a.email)+"</b> sẽ không đăng nhập được cho tới khi mở khoá.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Khoá",c:"danger",f:chay}]);
+  chay();
+}
+function adSuaTK(i){
+  const a=AD.tk[i];
+  openModal("✏️ Sửa tài khoản",'<div class="sub">'+esc(a.email)+'</div><label for="tkTen">Họ và tên</label><input id="tkTen" type="text" value="'+esc(a.ten)+'"><label for="tkLop">Lớp</label><input id="tkLop" type="text" value="'+esc(a.lop)+'"><div class="err-inline" id="tkErr"></div>',
+    [{t:"Thôi",c:"sec",f:closeModal},{t:"Lưu",f:async()=>{
+      const r=await apiAD("adTK",{email:a.email,lam:"sua",ten:$("tkTen").value,lop:$("tkLop").value});if(r.daXuLy)return closeModal();
+      if(!r.ok){$("tkErr").textContent=r.msg;return}closeModal();adTim()}}]);
 }
 
 /* =================== KHỞI ĐỘNG =================== */
