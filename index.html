@@ -392,7 +392,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
   
   <div class="wrap">
     <div class="card xtbar hidden" id="xtBar">👁 <b>Chế độ xem trước.</b> <span class="sub">Đây là một đề bốc thử đúng như học sinh sẽ nhận (mỗi em một đề ngẫu nhiên theo cấu hình bài). Không tính giờ, không lưu bài.</span>
-      <div class="acts"><button class="btn sec" id="xtDA" onclick="xtDapAn()">✅ Hiện đáp án</button><button class="btn sec" onclick="xtBocLai()">🔄 Bốc đề khác</button><button class="btn" onclick="xtThoat()">✖ Thoát xem trước</button></div></div>
+      <div class="acts"><button class="btn sec" id="xtDA" onclick="xtDapAn()">✅ Hiện đáp án</button><button class="btn sec" onclick="xtBocLai()">🔄 Bốc đề khác</button><button class="btn sec" onclick="xuatWord(XT.code,XT.de)">📄 Xuất Word đề này</button><button class="btn" onclick="xtThoat()">✖ Thoát xem trước</button></div></div>
     <div class="tabs">
       <button class="tab on" id="tab2" onclick="showPart(2)">Trắc nghiệm</button>
       <button class="tab" id="tab3" onclick="showPart(3)">Đúng/Sai</button>
@@ -1293,7 +1293,7 @@ async function gvDsBai(){
   box.innerHTML='<div class="card"><h2>📋 Bài đã ra</h2><div class="sub">Mới nhất ở trên. Bấm <b>Kết quả</b> để xem điểm từng học sinh.</div>'+GVBAI.map(x=>{
     const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
     const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
-    let acts='<button class="btn" onclick="gvKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button>';
+    let acts='<button class="btn" onclick="gvKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button><button class="btn sec" onclick="xuatWord(\''+x.code+'\')">📄 Xuất Word</button>';
     if(GV&&GV.qTao){
       acts+=khoa?'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="gvDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>';
       if(x.tt!=="Đã xoá")acts+='<button class="btn danger" onclick="gvDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>';
@@ -1452,7 +1452,7 @@ async function adDsBai(){
   $("adBody").innerHTML='<div class="card"><h2>📝 Tất cả bài kiểm tra</h2><div class="sub">Của mọi giáo viên, mới nhất ở trên (tối đa 100 bài).</div><button class="btn full" style="margin-top:10px" onclick="adTaoBai()">➕ Tạo bài kiểm tra mới</button>'+(AD.bai.length?AD.bai.map(x=>{
     const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong",khoa=x.tt==="Tạm khoá"||x.tt==="Đã xoá";
     const soCau=[x.nb?x.nb+" Biết":"",x.nh?x.nh+" Hiểu":"",x.nv?x.nv+" VD":"",x.nds?x.nds+" Đ/S":""].filter(Boolean).join(" · ")||"lấy hết câu";
-    let acts='<button class="btn" onclick="adKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button>'+
+    let acts='<button class="btn" onclick="adKetQua(\''+x.code+'\')">📊 Kết quả ('+x.soNop+')</button><button class="btn sec" onclick="xemTruoc(\''+x.code+'\')">👁 Xem trước</button><button class="btn sec" onclick="xuatWord(\''+x.code+'\')">📄 Xuất Word</button>'+
       (khoa?'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'mo\')">🔓 Mở lại</button>':'<button class="btn sec" onclick="adDoiTT(\''+x.code+'\',\'khoa\')">🔒 Tạm khoá</button>')+
       (x.tt!=="Đã xoá"?'<button class="btn danger" onclick="adDoiTT(\''+x.code+'\',\'xoa\')">🗑 Xoá</button>':'')+
       '<button class="btn danger" onclick="adXoaHan(\''+x.code+'\')">❌ Xoá hẳn</button>';
@@ -1537,7 +1537,7 @@ async function xemTruoc(code){
   if(r.daXuLy)return;if(r.expired){clearSession();return renderAuth("login",r.msg)}
   if(!r.ok)return openModal("Chưa xem trước được",esc(r.msg),[{t:"OK",f:closeModal}]);
   const da=XT?XT.da:false;
-  XT={code:code,ve:ad?"sAD":"sG",da:da,y:XT?XT.y:window.scrollY};
+  XT={code:code,ve:ad?"sAD":"sG",da:da,y:XT?XT.y:window.scrollY,de:r};
   KT=null;submitted=false;clearInterval(tick);
   exam2=r.q2;exam3=r.q3;ans2=Array(exam2.length).fill(null);ans3=exam3.map(()=>[null,null,null,null]);
   $("who").textContent="👁 "+r.ten;$("mon").classList.add("hidden");timeLeft=(r.phut||45)*60;drawTime();
@@ -1548,6 +1548,103 @@ async function xemTruoc(code){
 function xtDapAn(){XT.da=!XT.da;$("xtDA").textContent=XT.da?"🙈 Ẩn đáp án":"✅ Hiện đáp án";render()}
 function xtBocLai(){xemTruoc(XT.code)}
 function xtThoat(){const ve=XT?XT.ve:"s0",y=XT?XT.y:0;XT=null;$("xtBar").classList.add("hidden");$("mon").classList.remove("hidden");submitted=true;show(ve);window.scrollTo(0,y)}
+
+
+/* =================== XUẤT WORD BÀI KIỂM TRA =================== */
+const WIMG={};
+function wUrl(f){return /^https?:/.test(f)?f:new URL("img/"+encodeURI(f),location.href).href}
+async function wDoKichThuoc(ds){
+  const urls=new Set();ds.forEach(d=>{d.q2.forEach(q=>(q.img||[]).forEach(f=>urls.add(wUrl(f))));d.q3.forEach(q=>(q.img||[]).forEach(f=>urls.add(wUrl(f))))});
+  await Promise.all([...urls].filter(u=>!WIMG[u]).map(u=>new Promise(ok=>{const i=new Image();i.onload=()=>{WIMG[u]=[i.naturalWidth,i.naturalHeight];ok()};i.onerror=()=>ok();setTimeout(ok,8000);i.src=u})));
+}
+function wq(text,imgs){
+  imgs=imgs||[];let k=0;
+  const im=list=>list.map(f=>{const u=wUrl(f),z=WIMG[u]||[400,300],w=Math.min(320,z[0]),h=Math.round(z[1]*w/z[0]);
+    return '<br><img width="'+w+'" height="'+h+'" style="width:'+w+'px;height:'+h+'px" src="'+esc(u)+'"><br>'}).join("");
+  const nMark=String(text||"").split("[Hình:").length-1;
+  let h=rich(text,()=>{if(k>=imgs.length)return"";const one=nMark<=1?imgs.slice(k):[imgs[k]];k+=one.length;return im(one)});
+  if(k<imgs.length)h+=im(imgs.slice(k));
+  return h.replace(/<div class="zoomhint">.*?<\/div>/g,"");
+}
+function xuatWord(code,deSan){
+  let truong="TRƯỜNG THPT TÂN LƯỢC";try{truong=localStorage.getItem("cn12_truongIn")||truong}catch(e){}
+  openModal("📄 Xuất đề ra Word",
+    '<label for="wTruong">Tên trường in trên đề</label><input id="wTruong" type="text" value="'+esc(truong)+'">'+
+    (deSan?'<div class="sub" style="margin-top:8px">Xuất đúng đề đang xem trước.</div>':'<label for="wSo">Số mã đề</label><select id="wSo"><option value="1">1 mã đề</option><option value="2">2 mã đề</option><option value="4" selected>4 mã đề</option><option value="6">6 mã đề</option><option value="8">8 mã đề</option></select><div class="hint">Mỗi mã đề bốc ngẫu nhiên từ ngân hàng theo cấu hình bài, đảo thứ tự câu và phương án.</div>')+
+    '<label class="chk" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="wDA" checked> Kèm đáp án (trang riêng cuối file)</label>'+
+    '<label class="chk" style="display:flex;gap:8px"><input type="checkbox" id="wGT"> Kèm lời giải thích từng câu</label><div class="err-inline" id="wErr"></div>',
+    [{t:"Thôi",c:"sec",f:closeModal},{t:"📄 Tải file Word",f:async()=>{
+      const tr=$("wTruong").value.trim()||"TRƯỜNG THPT",so=deSan?1:+$("wSo").value,da=$("wDA").checked,gt=$("wGT").checked;
+      try{localStorage.setItem("cn12_truongIn",tr)}catch(e){}
+      const b=$("mBtns").lastChild;b.disabled=true;
+      const ds=[];
+      if(deSan)ds.push(deSan);
+      else for(let i=0;i<so;i++){
+        b.textContent="Đang bốc mã đề "+(i+1)+"/"+so+"…";
+        const r=ROLE==="ad"?await apiAD("adXemTruoc",{code:code}):await apiGV("gvXemTruoc",{code:code});
+        if(r.daXuLy)return closeModal();
+        if(!r.ok){b.disabled=false;b.textContent="📄 Tải file Word";$("wErr").textContent=r.msg||"Chưa bốc được đề.";return}
+        ds.push(r);
+      }
+      b.textContent="Đang tạo file…";await wDoKichThuoc(ds);
+      taiWord(ds,{truong:tr,da:da,gt:gt,code:code});closeModal();
+    }}]);
+}
+function taiWord(ds,o){
+  const L="ABCD",ma=i=>String(101+i),ten=ds[0].ten||"Bài kiểm tra",phut=ds[0].phut||45;
+  const sec=(t)=>'<p class="pt"><b>'+t+'</b></p>';
+  let body=ds.map((d,mi)=>{
+    let h=(mi?'<br clear="all" style="page-break-before:always">':'')+
+      '<table class="hd" width="100%"><tr><td width="40%"><b>'+esc(o.truong.toUpperCase())+'</b><br>TỔ HOÁ – SINH – CÔNG NGHỆ<br>———<br><span class="ma">Mã đề: '+ma(mi)+'</span></td>'+
+      '<td width="60%"><b>'+esc(ten.toUpperCase())+'</b><br>Môn: CÔNG NGHỆ 12 (Lâm nghiệp – Thuỷ sản)<br><i>Thời gian làm bài: '+phut+' phút, không kể thời gian phát đề</i></td></tr></table>'+
+      '<p>Họ và tên: ………………………………………………… Lớp: ……………… Số báo danh: ………</p>';
+    if(d.q2.length){
+      h+=sec("PHẦN I. CÂU TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN")+'<p><i>Thí sinh trả lời từ câu 1 đến câu '+d.q2.length+'. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</i></p>';
+      d.q2.forEach((q,i)=>{
+        h+='<p><b>Câu '+(i+1)+'.</b> '+wq(q.q,q.img)+'</p>';
+        const mx=Math.max(...q.o.map(x=>String(x).length));
+        if(mx<=22)h+='<p class="op">'+q.o.map((x,j)=>'<b>'+L[j]+'.</b> '+esc(x)).join('<span style="mso-tab-count:2">&emsp;&emsp;&emsp;&emsp;</span>')+'</p>';
+        else if(mx<=48)h+='<p class="op"><b>A.</b> '+esc(q.o[0])+'<span style="mso-tab-count:2">&emsp;&emsp;&emsp;&emsp;</span><b>B.</b> '+esc(q.o[1])+'</p><p class="op"><b>C.</b> '+esc(q.o[2])+'<span style="mso-tab-count:2">&emsp;&emsp;&emsp;&emsp;</span><b>D.</b> '+esc(q.o[3])+'</p>';
+        else h+=q.o.map((x,j)=>'<p class="op"><b>'+L[j]+'.</b> '+esc(x)+'</p>').join("");
+      });
+    }
+    if(d.q3.length){
+      h+=sec("PHẦN II. CÂU TRẮC NGHIỆM ĐÚNG SAI")+'<p><i>Thí sinh trả lời từ câu 1 đến câu '+d.q3.length+'. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</i></p>';
+      d.q3.forEach((q,i)=>{
+        h+='<p><b>Câu '+(i+1)+'.</b> '+wq(q.lead,q.img)+'</p>'+q.s.map((x,j)=>'<p class="op"><b>'+"abcd"[j]+')</b> '+esc(x.t)+'</p>').join("");
+      });
+    }
+    return h+'<p align="center"><b>------ HẾT ------</b></p>';
+  }).join("");
+  if(o.da){
+    body+='<br clear="all" style="page-break-before:always"><p align="center"><b>ĐÁP ÁN – '+esc(ten.toUpperCase())+'</b></p>';
+    ds.forEach((d,mi)=>{
+      body+='<p class="pt"><b>Mã đề '+ma(mi)+'</b></p>';
+      if(d.q2.length){
+        body+='<p><b>Phần I.</b> Mỗi câu đúng 0,25 điểm.</p>';
+        for(let s=0;s<d.q2.length;s+=10){const sl=d.q2.slice(s,s+10);
+          body+='<table class="da" border="1" cellspacing="0" cellpadding="4"><tr><th>Câu</th>'+sl.map((_,i)=>'<th>'+(s+i+1)+'</th>').join("")+'</tr><tr><th>Đáp án</th>'+sl.map(q=>'<td>'+L[q.a]+'</td>').join("")+'</tr></table><p></p>';}
+      }
+      if(d.q3.length){
+        body+='<p><b>Phần II.</b> Đúng 1 ý: 0,1 điểm; 2 ý: 0,25 điểm; 3 ý: 0,5 điểm; 4 ý: 1 điểm.</p><table class="da"><tr><th>Câu</th><th>a)</th><th>b)</th><th>c)</th><th>d)</th></tr>'+
+          d.q3.map((q,i)=>'<tr><th>'+(i+1)+'</th>'+q.s.map(x=>'<td>'+(x.a?'Đ':'S')+'</td>').join("")+'</tr>').join("")+'</table>';
+      }
+      if(o.gt){
+        body+='<p><b>Lời giải thích</b></p>'+d.q2.map((q,i)=>'<p><b>Câu '+(i+1)+' ('+L[q.a]+').</b> '+esc(q.e||"")+'</p>').join("")+
+          d.q3.map((q,i)=>'<p><b>Phần II – Câu '+(i+1)+'.</b> '+q.s.map((x,j)=>"abcd"[j]+') '+(x.a?'Đúng':'Sai')+(x.e?': '+esc(x.e.replace(/^(Đúng|Sai):\s*/,"")):'')).join('; ')+(q.e?' '+esc(q.e):'')+'</p>').join("");
+      }
+    });
+  }
+  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(ten)+'</title>'+
+    '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->'+
+    '<style>@page WordSection1{size:21cm 29.7cm;margin:1.5cm 1.5cm 1.5cm 2cm}div.WordSection1{page:WordSection1}body{font-family:"Times New Roman",serif;font-size:12pt}p{margin:0 0 3pt;line-height:1.2}'+
+    'p.op{margin-left:14pt}p.pt{margin-top:8pt}.hd td{text-align:center;vertical-align:top;border:none;font-size:12pt}.ma{border:1px solid #000;padding:2pt 6pt;font-weight:bold}'+
+    'table.da{border-collapse:collapse}table.da th,table.da td{border:1px solid #000;padding:2pt 6pt;text-align:center;font-size:12pt}img{max-width:300px}</style></head><body><div class="WordSection1">'+body+'</div></body></html>';
+  const blob=new Blob(["﻿",html],{type:"application/msword"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=(ten.replace(/[\\/:*?"<>|]+/g," ").trim()||"de-kiem-tra")+(ds.length>1?" ("+ds.length+" ma de)":"")+".doc";
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
 
 /* =================== KHỞI ĐỘNG =================== */
 khoiDongDangNhap();
