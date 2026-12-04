@@ -210,6 +210,10 @@ table.lv td:first-child{text-align:left}
 .seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mkdong{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee;align-items:flex-start}.mkdong .lsgio{min-width:44px}
+.pbbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:8px}.pbbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;text-shadow:0 0 2px rgba(0,0,0,.4)}
+.pbchu{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;color:#455a64}.pbchu i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.kpis.tkb b{font-size:18px;white-space:nowrap}
 .lsbox{max-height:42vh;overflow:auto;border:1px solid #e0e0e0;border-radius:8px;margin-top:6px}
 .lstb{width:100%;border-collapse:collapse;font-size:14px}.lstb th,.lstb td{padding:5px 8px;border-bottom:1px solid #eee;text-align:left}.lstb th{background:#f1f8e9;position:sticky;top:0}
 .lstb tr.lslau td{background:#fff8e1}.lsdoi{color:#d84315}
@@ -1454,7 +1458,29 @@ async function adTongQuan(){
     '<div class="kpis"><div>Học sinh<b>'+r.hs+'</b></div><div>Giáo viên<b>'+r.gv+'</b></div><div>Bài KT<b>'+r.tongBai+'</b></div><div>Đang mở<b>'+r.moBai+'</b></div></div>'+
     '<div class="kpis"><div>Lượt ôn<b>'+r.ot.tong+'</b></div><div>Ôn 7 ngày<b>'+r.ot.tuan+'</b></div><div>Bài KT nộp<b>'+r.kt.tong+'</b></div><div>KT 7 ngày<b>'+r.kt.tuan+'</b></div></div>'+
     '<div class="sub" style="margin-top:10px">Email còn gửi được hôm nay: <b>'+r.email+'</b> (mã xác nhận, lấy lại mật khẩu)</div>'+
-    (r.lop.length?'<h3 style="margin-top:14px">Học sinh theo lớp</h3><table class="kqt"><tr><th>Lớp</th><th>Số tài khoản</th></tr>'+r.lop.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>').join("")+'</table>':'')+'</div>';
+    (r.lop.length?'<h3 style="margin-top:14px">Học sinh theo lớp</h3><table class="kqt"><tr><th>Lớp</th><th>Số tài khoản</th></tr>'+r.lop.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+x[1]+'</td></tr>').join("")+'</table>':'')+'</div>'+
+    '<div class="card"><h2>🔑 Yêu cầu mật khẩu</h2><div class="acts" style="margin:6px 0"><button class="btn" id="mkN1" onclick="veMK(1)">Hôm nay</button><button class="btn sec" id="mkN7" onclick="veMK(7)">7 ngày</button></div><div id="mkDs"></div></div>'+
+    '<div class="card"><h2>📝 Thống kê theo bài kiểm tra</h2>'+(r.bai&&r.bai.length?r.bai.map(tkBaiHtml).join(""):'<div class="sub">Chưa có bài kiểm tra.</div>')+'</div>';
+  AD.mk=r.mk||[];veMK(1);
+}
+function veMK(n){
+  const d=new Date(),hn=String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear();
+  const ds=n===1?AD.mk.filter(x=>x.ngay===hn):AD.mk;
+  $("mkN1").className="btn"+(n===1?"":" sec");$("mkN7").className="btn"+(n===7?"":" sec");
+  const mau=l=>/Quản trị/.test(l)?"#1565c0":/Đã tự đặt lại/.test(l)?"#2e7d32":"#e65100";
+  $("mkDs").innerHTML=ds.length?'<div class="sub">'+ds.length+' lượt'+(n===1?' hôm nay':' trong 7 ngày')+'</div>'+ds.map(x=>'<div class="mkdong"><span class="lsgio">'+(n===1?'':x.ngay.slice(0,5)+' ')+x.gio+'</span><div><b>'+esc(x.ten||"(chưa ghi tên)")+'</b>'+(x.lop?' · '+esc(x.lop):'')+'<div class="sub">'+esc(x.email)+'</div><div style="color:'+mau(x.loai)+';font-size:14px">'+esc(x.loai)+'</div></div></div>').join("")+
+    '<div class="hint">Em nào báo không nhận được thư, thầy vào mục <b>👥 Tài khoản</b> → <b>🔑 Cấp lại MK</b> để cấp mật khẩu tạm.</div>'
+    :'<div class="sub">'+(n===1?'Hôm nay chưa có':'7 ngày qua chưa có')+' yêu cầu nào.</div>';
+}
+function tkBaiHtml(b){
+  const tong=b.pb.reduce((a,x)=>a+x,0),mau=["#e53935","#fb8c00","#fdd835","#43a047"],nhan=["Dưới 5","5 – dưới 6,5","6,5 – dưới 8","Từ 8"];
+  const thanh=tong?'<div class="pbbar">'+b.pb.map((x,i)=>x?'<span style="flex:'+x+';background:'+mau[i]+'" title="'+nhan[i]+': '+x+'">'+x+'</span>':'').join("")+'</div><div class="pbchu">'+b.pb.map((x,i)=>'<span><i style="background:'+mau[i]+'"></i>'+nhan[i]+': <b>'+x+'</b> ('+Math.round(x/tong*100)+'%)</span>').join("")+'</div>':'';
+  return '<div class="ktitem"><div class="tn">'+esc(b.ten)+'</div><div class="mt">Mã <b>'+esc(b.code)+'</b> · Lớp: '+esc(b.lop)+'</div>'+
+    '<div class="kpis tkb"><div>Đã nộp<b>'+b.soHS+'</b></div><div>Đang làm<b>'+b.dangLam+'</b></div><div>Điểm TB<b>'+(b.tb==null?'–':vn(b.tb))+'</b></div><div>Cao / thấp<b>'+(b.max==null?'–':vn(b.max)+' / '+vn(b.min))+'</b></div></div>'+
+    thanh+
+    (b.theoLop.length>1?'<table class="kqt" style="margin-top:8px"><tr><th>Lớp</th><th>Số HS nộp</th><th>Điểm TB</th></tr>'+b.theoLop.map(l=>'<tr><td>'+esc(l[0])+'</td><td>'+l[1]+'</td><td>'+(l[2]==null?'–':vn(l[2]))+'</td></tr>').join("")+'</table>':'')+
+    '<div class="mt">'+(b.luot>b.soHS?b.luot+' lượt nộp · ':'')+(b.vp?'<span style="color:#c62828">⚠️ '+b.vp+' em có vi phạm</span>':'Không em nào vi phạm')+(b.tre?' · '+b.tre+' bài nộp trễ':'')+'</div>'+
+    '<div class="acts"><button class="btn sec" onclick="adKetQua(\''+b.code+'\')">📊 Xem kết quả chi tiết</button></div></div>';
 }
 
 /* ----- Giáo viên ----- */
