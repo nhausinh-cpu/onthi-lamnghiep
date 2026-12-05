@@ -218,7 +218,7 @@ table.lv td:first-child{text-align:left}
 .lstb{width:100%;border-collapse:collapse;font-size:14px}.lstb th,.lstb td{padding:5px 8px;border-bottom:1px solid #eee;text-align:left}.lstb th{background:#f1f8e9;position:sticky;top:0}
 .lstb tr.lslau td{background:#fff8e1}.lsdoi{color:#d84315}
 .lsdong{padding:4px 8px;border-bottom:1px solid #f2f2f2;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
-.lsx{font-size:13px;color:#78909c}.lsgio{font-variant-numeric:tabular-nums;color:#455a64;font-weight:600}.lsph{color:#90a4ae;font-size:12px;min-width:48px}
+.lsx{font-size:13px;color:#78909c}.lsdong.lsvp{background:#ffebee;color:#c62828}.lsgio{font-variant-numeric:tabular-nums;color:#455a64;font-weight:600}.lsph{color:#90a4ae;font-size:12px;min-width:48px}
 .btn.tdon{background:#fff8e1;color:#e65100;border:1px solid #ffb74d}
 .tdsum{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:15px}.tdsum span{background:#f1f8e9;padding:4px 10px;border-radius:8px}
 .tdrow{display:flex;gap:8px}.tdrow input{flex:1;min-width:0}
@@ -758,7 +758,10 @@ const giamSat=(()=>{
   const fsCo=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
   function vaoFS(){yen(3000);const d=document.documentElement;try{const p=d.requestFullscreen?d.requestFullscreen({navigationUI:"hide"}):d.webkitRequestFullscreen&&d.webkitRequestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
   function raFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}}
-  function badge(){const n=roi+fs+copy+dan+chup,m=$("mon");m.textContent="👁 "+n;m.classList.toggle("bad",n>0)}
+  let pre={c:0,d:0,s:0,f:0};
+  function badge(){const n=roi+fs+copy+dan+chup,m=$("mon");m.textContent="👁 "+n;m.classList.toggle("bad",n>0);
+    try{if(copy>pre.c)ghiLS("!","C");if(dan>pre.d)ghiLS("!","P");if(chup>pre.s)ghiLS("!","S");if(fs>pre.f)ghiLS("!","F")}catch(e){}
+    pre={c:copy,d:dan,s:chup,f:fs}}
   function canhBao(tieuDe,noiDung){
     if(!$("modal").classList.contains("hidden")){toast(tieuDe);return}
     const nut=[{t:"Tiếp tục làm bài",f:()=>{closeModal();if(fsCo()&&!fsEl())vaoFS()}}];
@@ -768,9 +771,9 @@ const giamSat=(()=>{
     d.style.cssText="position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#c62828;color:#fff;padding:8px 14px;border-radius:10px;z-index:200;font-weight:700;font-size:16px;max-width:90vw;text-align:center";
     document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
   function roiDi(k){if(!on||dangYen())return;if(tRoi){if(k==="tab")loai="tab";return}tRoi=Date.now();loai=k;document.body.classList.add("veil")}
-  function quayLai(){if(!tRoi)return;const d=Date.now()-tRoi;tRoi=0;document.body.classList.remove("veil");
+  function quayLai(){if(!tRoi)return;const t0=tRoi,d=Date.now()-tRoi;tRoi=0;document.body.classList.remove("veil");
     if(!on||d<1500)return;
-    roi++;giay+=d/1000;badge();
+    roi++;giay+=d/1000;badge();try{ghiLS("!","R"+Math.max(1,Math.round(d/1000))+(loai==="tab"?"t":"b"),t0)}catch(e){}
     canhBao("⚠️ Em vừa rời khỏi bài làm","Lần thứ <b>"+roi+"</b>, khoảng <b>"+Math.max(1,Math.round(d/1000))+" giây</b>. Hệ thống đã ghi lại.")}
   function dauChup(){if(!on)return;const t=Date.now();if(t-lastChup<800)return;lastChup=t;chup++;badge();
     try{navigator.clipboard&&navigator.clipboard.writeText("").catch(()=>{})}catch(e){}
@@ -939,14 +942,14 @@ function batDauKT(r){
   try{const s=JSON.parse(load(ktKey())||"null");if(s&&s.a2&&s.a2.length===ans2.length&&s.a3.length===ans3.length){ans2=s.a2;ans3=s.a3}}catch(e){}
   $("who").textContent=r.ten;
   part=exam2.length?2:3;idx=0;$("tab2").classList.toggle("hidden",!exam2.length);$("tab3").classList.toggle("hidden",!exam3.length);
-  LS=[];lsViTri="";
+  LS=[];lsViTri="";ketThucGV=false;
   show("s2");render();started=Date.now();giamSat.batDau();
   chayDongHo(()=>Math.floor((KT.han-(Date.now()+KT.lech))/1000));
   clearInterval(nhipKT);nhipKT=setInterval(guiNhip,20000);setTimeout(guiNhip,1500);
 }
 /* ----- Báo tiến độ cho thầy (20 giây/lần) + nhận lời nhắc ----- */
-let nhipKT=null,nhipBan=false,LS=[],lsViTri="";
-function ghiLS(c,v){if(!KT||submitted)return;LS.push(Math.floor((Date.now()+(KT.lech||0))/1000)+","+c+","+v);if(LS.length>600)LS.splice(0,LS.length-600)}
+let ketThucGV=false,nhipKT=null,nhipBan=false,LS=[],lsViTri="";
+function ghiLS(c,v,t){if(!KT||submitted)return;LS.push(Math.floor(((t||Date.now())+(KT.lech||0))/1000)+","+c+","+v);if(LS.length>600)LS.splice(0,LS.length-600)}
 function tienDo(){
   const s2=ans2.map(x=>x===null?"0":"1").join(""),s3=ans3.map(r=>r.every(x=>x!==null)?"1":r.some(x=>x!==null)?"p":"0").join("");
   return{s:s2+"|"+s3,cur:(part===2?"T":"D")+(idx+1)};
@@ -954,8 +957,9 @@ function tienDo(){
 async function guiNhip(){
   if(!KT||submitted||nhipBan){if(!KT||submitted)clearInterval(nhipKT);return}
   nhipBan=true;const td=tienDo(),gs=giamSat.tomTat(),code=KT.code,gui=LS.slice();
-  try{const r=await api("ktNhip",{token:TOKEN,code:code,s:td.s,cur:td.cur,vp:gs.tong,vpct:gs.chiTiet,ls:gui.join(";")});
+  try{const r=await api("ktNhip",{token:TOKEN,code:code,s:td.s,cur:td.cur,vp:gs.tong,vpct:gs.chiTiet,ls:gui.join(";"),a2:ans2,a3:ans3});
     if(r&&r.ok)LS.splice(0,gui.length);
+    if(r&&r.ok&&r.ketThuc&&KT&&KT.code===code&&!submitted){ketThucGV=true;closeModal();finishKT(false);return}
     if(r&&r.ok&&r.nhac&&r.nhac.length){const k="nhac_da_"+code;let da=+(load(k)||0);
       r.nhac.sort((a,b)=>a.id-b.id).forEach(m=>{if(m.id>da){da=m.id;hienNhac(m.text)}});store(k,String(da))}}
   catch(e){}finally{nhipBan=false}
@@ -970,7 +974,7 @@ function finishKT(hetGio){
   const gs=giamSat.tomTat();
   const payload={token:TOKEN,code:KT.code,lan:KT.lan,a2:ans2,a3:ans3,vipham:gs.tong,vpct:gs.chiTiet||"Không",lsMoi:LS.join(";")};
   store("kt_pending",JSON.stringify(payload));
-  ktManKetQua('<h2>'+esc(KT.ten)+'</h2><div id="sendStatus" class="send wait">⏳ Đang nộp bài và chấm điểm… (có thể mất 10–20 giây, em đừng tắt trang)</div>'+
+  ktManKetQua('<h2>'+esc(KT.ten)+'</h2>'+(ketThucGV?'<div class="warnbox" style="margin-bottom:8px">🛑 <b>Thầy/cô đã kết thúc bài làm của em.</b> Bài được chấm theo các câu em đã chọn.</div>':'')+'<div id="sendStatus" class="send wait">⏳ Đang nộp bài và chấm điểm… (có thể mất 10–20 giây, em đừng tắt trang)</div>'+
     (gs.tong?'<div class="warnbox" style="margin-top:8px">👁 Hệ thống đã ghi nhận: '+esc(gs.chiTiet)+'.</div>':''));
   // hết giờ: cả lớp nộp cùng giây → rải đều 0–20 giây cho máy chủ đỡ nghẽn
   if(hetGio){$("sendStatus").innerHTML="⏰ Hết giờ. Đang xếp hàng nộp bài… em đừng tắt trang.";setTimeout(()=>ktNop(payload,0),Math.random()*20000)}
@@ -1555,7 +1559,7 @@ function veTD(){
       '<div class="mt">'+(tong?'Đã làm <b>'+xong+'/'+tong+'</b> câu'+(cu&&x.tt==="Đang làm"?' · đang ở câu <b>'+(cu[0]==="D"?"Đ/S ":"")+cu.slice(1)+'</b>':''):'')+(conLai!==null?' · còn '+conLai+' phút':'')+' '+ketNoi+'</div>'+
       (tong?'<div class="tdgrid">'+tn.map((c,i)=>o(c,i,"T")).join("")+(dsq.length?'<span class="tdsep"></span>'+dsq.map((c,i)=>o(c,i,"D")).join(""):'')+'</div>':'')+
       (x.vpct?'<div class="mt" style="color:#c62828">'+esc(x.vpct)+'</div>':'')+
-      '<div class="acts">'+(x.tt==="Đang làm"?'<button class="btn sec" onclick="tdNhacRieng(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">📣 Nhắc riêng em này</button>':'')+'<button class="btn sec" onclick="tdLichSu(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">📜 Lịch sử làm bài</button></div></div>'};
+      '<div class="acts">'+(x.tt==="Đang làm"?'<button class="btn sec" onclick="tdNhacRieng(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">📣 Nhắc riêng em này</button><button class="btn danger" onclick="tdKetThuc(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">🛑 Kết thúc bài làm</button>':'')+'<button class="btn sec" onclick="tdLichSu(\''+esc(x.email)+'\',\''+esc(String(x.ten).replace(/'/g,""))+'\')">📜 Lịch sử làm bài</button></div></div>'};
   $(TD.box).innerHTML='<div class="card" id="tdWrap"><button class="linkbtn back" onclick="clearInterval(TD.hen);TD=null;'+(TD.vt==="ad"?'adDsBai()':'gvDsBai()')+'">◀ <span>Danh sách bài</span></button>'+
     '<h2>👀 '+esc(r.ten)+'</h2><div class="sub">Mã '+esc(r.code)+' · tự cập nhật 15 giây/lần · máy học sinh báo về 20 giây/lần</div>'+
     '<div class="tdsum"><span><b>'+lam.length+'</b> đang làm</span><span><b>'+nop.length+'</b> đã nộp</span>'+(khac.length?'<span><b>'+khac.length+'</b> hết giờ chưa nộp</span>':'')+'</div>'+
@@ -1585,7 +1589,10 @@ async function tdLichSu(email,ten){
   const bd=r.bd||ev[0].t,ketThuc=r.tt==="Đang làm"?Math.min(Date.now()+(TD.lech||0),r.han||Infinity):ev[ev.length-1].t;
   const q={};const Q=c=>q[c]||(q[c]={c:c,ms:0,chon:0,doi:0,cuoi:{}});
   let dangO=null,tu=0;
+  const vpMo=v=>v[0]==="R"?'🚪 <b>Rời khỏi bài '+parseInt(v.slice(1))+' giây</b> ('+(v.slice(-1)==="t"?"thoát ứng dụng/đổi tab":"mở cửa sổ khác")+')':v==="F"?'🖥 <b>Thoát toàn màn hình</b>':v==="C"?'📋 <b>Sao chép nội dung</b>':v==="P"?'📋 <b>Dán nội dung</b>':v==="S"?'📸 <b>Thao tác chụp / in màn hình</b>':esc(v);
+  const soVP=ev.filter(e=>e.c==="!").length,tgRoi=ev.filter(e=>e.c==="!"&&e.v[0]==="R").reduce((a,e)=>a+parseInt(e.v.slice(1)),0);
   ev.forEach(e=>{
+    if(e.c==="!")return;
     if(e.v==="x"){if(dangO)Q(dangO).ms+=e.t-tu;dangO=e.c;tu=e.t;Q(e.c);return}
     const o=Q(e.c);o.chon++;if(e.v.endsWith("*"))o.doi++;
     const v=e.v.replace("*","");if(e.c[0]==="T")o.cuoi.x=v;else o.cuoi[v[0]]=v.slice(1);
@@ -1595,13 +1602,23 @@ async function tdLichSu(email,ten){
   const giay=ms=>{const s=Math.round(ms/1000);return s<60?s+" giây":Math.floor(s/60)+" phút "+(s%60)+" giây"};
   const cuoi=o=>o.c[0]==="T"?(o.cuoi.x||"–"):["a","b","c","d"].map(k=>k+":"+(o.cuoi[k]||"–")).join(" ");
   const tb=ds.filter(o=>o.ms>0).map(o=>o.ms),lau=tb.length?tb.reduce((a,b)=>a+b,0)/tb.length*2.5:Infinity;
-  const mo=e=>e.v==="x"?'chuyển đến '+ten2(e.c):(e.c[0]==="T"?(e.v.endsWith("*")?'<b class="lsdoi">đổi sang '+e.v[0]+'</b>':'chọn <b>'+e.v+'</b>'):(e.v.endsWith("*")?'<b class="lsdoi">đổi ý '+e.v[0]+' → '+e.v.slice(1,-1)+'</b>':'ý '+e.v[0]+': <b>'+e.v.slice(1)+'</b>'));
+  const mo=e=>e.c==="!"?vpMo(e.v):e.v==="x"?'chuyển đến '+ten2(e.c):(e.c[0]==="T"?(e.v.endsWith("*")?'<b class="lsdoi">đổi sang '+e.v[0]+'</b>':'chọn <b>'+e.v+'</b>'):(e.v.endsWith("*")?'<b class="lsdoi">đổi ý '+e.v[0]+' → '+e.v.slice(1,-1)+'</b>':'ý '+e.v[0]+': <b>'+e.v.slice(1)+'</b>'));
   $("mBody").innerHTML='<div class="sub">Lượt '+r.lan+' · '+esc(r.tt)+' · bắt đầu '+gio(bd)+' · '+ev.length+' thao tác</div>'+
+    (soVP?'<div class="warnbox" style="margin-top:6px">⚠️ '+soVP+' lần vi phạm'+(tgRoi?' · rời bài tổng '+giay(tgRoi*1000):'')+' (dòng đỏ bên dưới)</div>':'')+
     '<div class="lsbox"><table class="lstb"><tr><th>Câu</th><th>Thời gian xem</th><th>Chọn / đổi</th><th>Đáp án cuối</th></tr>'+
     ds.map(o=>'<tr'+(o.ms>lau?' class="lslau"':'')+'><td>'+ten2(o.c)+'</td><td>'+giay(o.ms)+'</td><td>'+o.chon+(o.doi?' / <b class="lsdoi">'+o.doi+' đổi</b>':'')+'</td><td>'+esc(cuoi(o))+'</td></tr>').join("")+'</table></div>'+
     '<div class="hint">Dòng tô vàng: câu xem lâu bất thường (hơn 2,5 lần mức trung bình).</div>'+
     '<h3 style="margin:12px 0 4px">Diễn biến từng thao tác</h3><div class="lsbox">'+
-    ev.map(e=>'<div class="lsdong"><span class="lsgio">'+gio(e.t)+'</span><span class="lsph">phút '+Math.max(0,Math.floor((e.t-bd)/60000))+'</span>'+(e.v==="x"?'<span class="lsx">'+mo(e)+'</span>':ten2(e.c)+': '+mo(e))+'</div>').join("")+'</div>';
+    ev.map(e=>'<div class="lsdong'+(e.c==="!"?' lsvp':'')+'"><span class="lsgio">'+gio(e.t)+'</span><span class="lsph">phút '+Math.max(0,Math.floor((e.t-bd)/60000))+'</span>'+(e.v==="x"?'<span class="lsx">'+mo(e)+'</span>':e.c==="!"?'<span>'+mo(e)+'</span>':ten2(e.c)+': '+mo(e))+'</div>').join("")+'</div>';
+}
+function tdKetThuc(email,ten){
+  openModal("🛑 Kết thúc bài làm?","Bài của <b>"+esc(ten)+"</b> sẽ được nộp ngay và chấm theo các câu em đã chọn (máy em báo về 20 giây/lần). Em sẽ không làm tiếp được lượt này.",
+    [{t:"Thôi",c:"sec",f:closeModal},{t:"Kết thúc bài",c:"danger",f:async()=>{
+      $("mBody").innerHTML='<div class="loading">Đang kết thúc bài…</div>';
+      const goi=TD.vt==="ad"?apiAD:apiGV,r=await goi(TD.vt==="ad"?"adKetThuc":"gvKetThuc",{code:TD.code,email:email});
+      if(r.daXuLy)return;
+      openModal(r.ok?"✅ Đã kết thúc bài":"Chưa kết thúc được",esc(r.msg||"Lỗi"),[{t:"OK",f:()=>{closeModal();theoDoi(TD.code,TD.vt,true)}}]);
+    }}]);
 }
 function tdNhacRieng(email,ten){
   openModal("📣 Nhắc riêng "+esc(ten),'<input id="tdRieng" type="text" maxlength="200" style="width:100%" placeholder="VD: Em tập trung làm bài, không rời màn hình">',
