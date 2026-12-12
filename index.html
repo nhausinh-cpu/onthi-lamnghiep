@@ -210,6 +210,10 @@ table.lv td:first-child{text-align:left}
 .seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.snbox{padding:10px}.snbox iframe{width:100%;height:72vh;min-height:460px;border:0;border-radius:12px;background:#fff;display:block}
+.snchon{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.snb{text-decoration:none;border:1px solid #a5d6a7;background:#fff;color:#2e7d32;border-radius:18px;padding:5px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.snb.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.snmo{text-align:right;margin-top:6px;font-size:15px}.snmo a{color:#2e7d32;font-weight:600}
+details.sntt summary{cursor:pointer;font-weight:700;color:#2e7d32}details.sntt[open] summary{margin-bottom:8px}
 label.nhomk{display:flex!important;align-items:center;gap:8px;font-weight:500;font-size:16px;margin:8px 0 2px;cursor:pointer}label.nhomk input{width:20px;height:20px;margin:0}
 .mkdong{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee;align-items:flex-start}.mkdong .lsgio{min-width:44px}
 .pbbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:8px}.pbbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;text-shadow:0 0 2px rgba(0,0,0,.4)}
@@ -404,11 +408,12 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 <div id="s1b" class="wrap hidden">
   <button class="homebtn" onclick="veTrangChu()">🏠 Trang chủ</button>
   <div class="card">
-    <h2>📖 Tóm tắt lí thuyết</h2>
+    <h2>🎧 Nghe bài học</h2>
     <div class="sub" id="thSub"></div>
     <div class="sub" style="margin-top:6px"><b>Đồng hồ 50 phút chỉ bắt đầu khi em bấm "Vào làm bài".</b></div>
   </div>
-  <div class="th rich" id="theoryBox"></div>
+  <div class="card snbox"><div class="snchon" id="snChon"></div><iframe id="snFrame" title="Sách nói" allow="autoplay" loading="lazy"></iframe>
+    <div class="snmo"><a id="snMo" target="_blank" rel="noopener">⛶ Mở sách nói toàn màn hình</a></div></div>
   <button class="btn full" onclick="startQuiz()">✍️ Đã ôn xong – Vào làm bài</button>
 </div>
 
@@ -441,7 +446,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
     <button class="tab" id="rtab3" onclick="showReview(3)">Xem lại Đúng/Sai</button>
   </div>
   <div id="review" class="rich"></div>
-  <details class="card th" style="padding:0" id="theoryAgain"><summary style="padding:14px 16px">📖 Xem lại tóm tắt lí thuyết</summary><div style="padding:8px 10px" id="theoryBox2"></div></details>
+  <details class="card th" style="padding:0" id="theoryAgain"><summary style="padding:14px 16px">🎧 Nghe lại bài học (sách nói)</summary><div style="padding:8px 10px" id="theoryBox2"></div></details>
   <button class="btn full" id="againBtn" onclick="location.reload()">🔁 Làm đề khác</button>
 </div>
 
@@ -649,12 +654,17 @@ function lessonTitle(tid,l){
   const line=t.lessons.split("\n").find(s=>s.trim().indexOf(l+".")===0);
   return line?line.trim():l;
 }
+const SACH_NOI="https://nhausinh-cpu.github.io/sach-noi-cn12/doc.html";
+function dsBaiSN(c){const ln=lessonOf(c);if(ln)return [+ln.replace(/\D/g,"")];
+  return [].concat(...poolTopics(c).map(t=>((TOPIC[t]&&TOPIC[t].lessons)||"").match(/Bài\s*\d+/g)||[])).map(x=>+x.replace(/\D/g,"")).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)}
+function moSachNoi(n){const u=SACH_NOI+"#bai-"+n;$("snFrame").src=u;$("snMo").href=u;document.querySelectorAll("#snChon .snb").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
 function showTheory(){
   cancelAnimationFrame(raf);
   const ts=poolTopics(sel);
-  $("thSub").textContent="Chủ đề: "+topicLabel(sel)+". Bấm vào từng mục để mở.";
-  $("theoryBox").innerHTML=theoryHTML(ts,true,lessonOf(sel));
-  show("s1b");
+  $("thSub").textContent="Chủ đề: "+topicLabel(sel)+". Bấm ▶ trong sách nói để nghe; sách tự đọc tiếp các mục sau.";
+  const ds=dsBaiSN(sel);
+  $("snChon").innerHTML=ds.length>1?ds.map(n=>'<button type="button" class="snb" data-n="'+n+'" onclick="moSachNoi('+n+')">Bài '+n+'</button>').join(""):"";
+  show("s1b");moSachNoi(ds[0]||1);
 }
 
 /* =================== TẠO ĐỀ NGẪU NHIÊN =================== */
@@ -682,7 +692,7 @@ function makeExam(){
 
 /* =================== LÀM BÀI =================== */
 let EXMIN=EXAM.minutes,exam2=[],exam3=[],ans2=[],ans3=[],part=2,idx=0,timeLeft=EXAM.minutes*60,tick=null,submitted=false,started=0;
-function startQuiz(){
+function startQuiz(){try{$("snFrame").src="about:blank"}catch(e){}
   openModal("📋 Quy chế làm bài"+(lessonOf(sel)?" – "+esc(topicLabel(sel)):""),
     '<div>Trong lúc làm bài, hệ thống <b>tự động ghi lại</b>:</div>'+
     '<div class="warnbox">• Rời khỏi bài (chuyển tab, mở app khác, thoát toàn màn hình)<br>• Sao chép, dán, bôi đen nội dung đề<br>• Bấm phím chụp màn hình</div>'+
@@ -848,7 +858,7 @@ function finish(){
     '<h3>Bảng đáp án Đúng/Sai</h3><table class="lv"><tr><th>Câu</th><th>a</th><th>b</th><th>c</th><th>d</th><th>Điểm</th></tr>'+
     exam3.map((q,i)=>{let k=0;const cells=q.s.map((s,j)=>{const ok=ans3[i][j]===s.a;if(ok)k++;return '<td class="'+(ok?'k-ok':'k-no')+'">'+(s.a?'Đ':'S')+'</td>'}).join("");return '<tr><td>'+(i+1)+'</td>'+cells+'<td>'+vn(tfPoint(k))+'</td></tr>'}).join("")+'</table>'+
     '<div class="sub" style="margin-top:6px">Ô xanh: em làm đúng · Ô đỏ: em làm sai hoặc bỏ trống.</div>';
-  $("theoryBox2").innerHTML=theoryHTML(poolTopics(sel),false,lessonOf(sel));
+  $("theoryBox2").innerHTML='<div class="snchon">'+dsBaiSN(sel).map(n=>'<a class="snb" target="_blank" rel="noopener" href="'+SACH_NOI+'#bai-'+n+'">🎧 Bài '+n+'</a>').join("")+'</div>';
   show("s3");showReview(2);if(total>=8)confetti();
   lastPayload={token:TOKEN,name:student.name,cls:student.cls,topic:topicLabel(sel),total:total,p2:p2,p3:Math.round(p3*100)/100,
     c2:c2+"/"+exam2.length+" câu",c3:c3+"/"+(exam3.length*4)+" ý",
@@ -886,7 +896,7 @@ function _veNha(){
   closeModal();submitted=false;KT=null;timeLeft=EXAM.minutes*60;
   show("s0");renderTopics();
 }
-function veTrangChu(){
+function veTrangChu(){try{if($("snFrame"))$("snFrame").src="about:blank"}catch(e){}
   if(XT)return xtThoat();
   const dangLam=!$("s2").classList.contains("hidden")&&!submitted;
   if(!dangLam)return _veNha();
