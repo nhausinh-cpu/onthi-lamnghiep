@@ -210,6 +210,7 @@ table.lv td:first-child{text-align:left}
 .seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.nhomk{display:flex!important;align-items:center;gap:8px;font-weight:500;font-size:16px;margin:8px 0 2px;cursor:pointer}label.nhomk input{width:20px;height:20px;margin:0}
 .mkdong{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee;align-items:flex-start}.mkdong .lsgio{min-width:44px}
 .pbbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:8px}.pbbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;text-shadow:0 0 2px rgba(0,0,0,.4)}
 .pbchu{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px;color:#455a64}.pbchu i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
@@ -334,10 +335,9 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
   <div class="card">
     <h2>Cấu trúc bài ôn</h2>
     <ul class="info">
-      <li><b>Bước 1:</b> giải mã bằng game gắp thú.</li>
-      <li><b>Bước 2:</b> đọc tóm tắt lí thuyết của chủ đề.</li>
+      <li><b>Bước 1:</b> đọc tóm tắt lí thuyết của chủ đề.</li>
       <li><b>Ôn theo bài:</b> bấm vào một chủ đề rồi chọn bài muốn ôn. Số câu và thời gian tuỳ theo bài, điểm quy về thang 10.</li>
-      <li><b>Bước 3:</b> làm bài trong <b>50 phút</b>: 24 câu trắc nghiệm (5 Biết · 10 Hiểu · 9 Vận dụng), mỗi câu 0,25 điểm; 4 câu Đúng/Sai, mỗi câu 1 điểm.</li>
+      <li><b>Bước 2:</b> làm bài trong <b>50 phút</b>: 24 câu trắc nghiệm (5 Biết · 10 Hiểu · 9 Vận dụng), mỗi câu 0,25 điểm; 4 câu Đúng/Sai, mỗi câu 1 điểm.</li>
     </ul>
   </div>
   <div class="err-inline" id="startErr"></div>
@@ -587,7 +587,7 @@ function goCaptcha(){
   student.name=PROFILE.name;student.cls=PROFILE.cls;
   if(!sel||!(sel.indexOf("ALL")===0||TOPIC[String(sel).split(":")[0]])){$("startErr").textContent="Em chọn một chủ đề ôn tập nhé.";window.scrollTo(0,$("topicList").offsetTop-80);return}
   $("startErr").textContent="";
-  show("s1");newCaptcha();startClaw();
+  showTheory();
 }
 
 /* =================== GẮP THÚ =================== */
@@ -1039,17 +1039,23 @@ async function api(action,data,lan){
 }
 function pwField(id,label,ac){return '<label for="'+id+'">'+label+'</label><div class="pwbox"><input id="'+id+'" type="password" autocomplete="'+ac+'"><button type="button" onclick="togglePw(\''+id+'\',this)">Hiện</button></div>'}
 function togglePw(id,b){const i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Hiện":"Ẩn"}
+const NHO={doc(k){try{const v=localStorage.getItem("cn12_nho_"+k);return v?JSON.parse(decodeURIComponent(escape(atob(v)))):null}catch(e){return null}},
+  luu(k,o){try{if(o)localStorage.setItem("cn12_nho_"+k,btoa(unescape(encodeURIComponent(JSON.stringify(o)))));else localStorage.removeItem("cn12_nho_"+k)}catch(e){}}};
+function nhoBox(k){return '<label class="nhomk"><input type="checkbox" id="'+k+'Nho"'+(NHO.doc(k)?' checked':'')+'> <span>Ghi nhớ mật khẩu trên máy này</span></label>'}
+function napNho(k,eId,pId){const o=NHO.doc(k);if(!o)return;if(eId&&$(eId)&&o.e)$(eId).value=o.e;if($(pId)&&o.p)$(pId).value=o.p}
+function luuNho(k,e,p){const c=$(k+"Nho");if(c)NHO.luu(k,c.checked?{e:e,p:p}:null)}
 function emailField(){return '<label for="aEmail">Gmail</label><input id="aEmail" type="email" inputmode="email" autocomplete="username" placeholder="tenem@gmail.com" value="'+esc(AUTH.email)+'">'}
 function renderAuth(mode,msg,isOk){
   AUTH.mode=mode;let h="";
   if(mode==="chon"){
     const f=(vt,ten,mo)=>'<div class="lkhung '+vt+'"><div class="khung '+vt+'"><h2>'+ten+'</h2></div><div class="sub" style="margin:-6px 0 4px">'+mo+'</div>'+
       '<form onsubmit="event.preventDefault();dnKhung(\''+vt+'\')"><label for="'+vt+'Email">Gmail</label><input id="'+vt+'Email" type="email" inputmode="email" autocomplete="username" placeholder="'+(vt==="gv"?"giaovien":"tenem")+'@gmail.com" value="'+esc(ROLE===vt||!ROLE?AUTH.email:"")+'">'+
-      pwField(vt+"Pw","Mật khẩu","current-password")+'<div class="err-inline" id="'+vt+'Msg">'+(ROLE===vt?esc(msg||""):"")+'</div><button class="btn full" id="'+vt+'Btn" type="submit">Đăng nhập</button></form>'+
+      pwField(vt+"Pw","Mật khẩu","current-password")+nhoBox(vt)+'<div class="err-inline" id="'+vt+'Msg">'+(ROLE===vt?esc(msg||""):"")+'</div><button class="btn full" id="'+vt+'Btn" type="submit">Đăng nhập</button></form>'+
       '<div class="lkl"><button class="linkbtn" onclick="ROLE=\''+vt+'\';store(\'cn12_role\',ROLE);renderAuth(\'register\')">Đăng ký</button><button class="linkbtn" onclick="ROLE=\''+vt+'\';store(\'cn12_role\',ROLE);renderAuth(\'forgot\')">Quên mật khẩu?</button></div></div>';
     $("authCard").className="card hai";
     $("authCard").innerHTML='<div class="haikhung">'+f("hs","🎓 HỌC SINH","Ôn tập theo chủ đề, theo bài · Làm bài kiểm tra")+f("gv","👩‍🏫 GIÁO VIÊN","Ra đề kiểm tra · Theo dõi kết quả học sinh")+'</div>'+
       '<button class="adlink" onclick="chonVaiTro(\'ad\')">🔑 Quản trị</button>';
+    napNho("hs","hsEmail","hsPw");napNho("gv","gvEmail","gvPw");
     return show("sA");
   }
   if(mode==="ad"||mode==="adpw")return renderAD(mode,msg,isOk);
@@ -1058,7 +1064,7 @@ function renderAuth(mode,msg,isOk){
   const role=khung+(vt==="gv"?'<div class="sub" style="margin:-4px 0 10px">Đăng nhập bằng Gmail đã được quản trị cấp quyền giáo viên. Lần đầu thì bấm <b>Đăng ký</b> với Gmail đó.</div>':'');
   const tabs=role+'<div class="auth-tabs"><button class="tab '+(mode==="login"?"on":"")+'" onclick="renderAuth(\'login\')">Đăng nhập</button><button class="tab '+(mode==="register"?"on":"")+'" onclick="renderAuth(\'register\')">Đăng ký</button></div>';
   if(mode==="login"){
-    h=tabs+'<form onsubmit="event.preventDefault();doLogin()">'+emailField()+pwField("aPw","Mật khẩu","current-password")+
+    h=tabs+'<form onsubmit="event.preventDefault();doLogin()">'+emailField()+pwField("aPw","Mật khẩu","current-password")+nhoBox(vt)+
       '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">Đăng nhập</button></form>'+
       '<div style="text-align:center;margin-top:6px"><button class="linkbtn" onclick="renderAuth(\'forgot\')">Quên mật khẩu?</button></div>';
   }else if(mode==="register"){
@@ -1082,7 +1088,7 @@ function renderAuth(mode,msg,isOk){
       '<div style="display:flex;justify-content:space-between;margin-top:6px"><button class="linkbtn back" onclick="renderAuth(\'login\')">◀ <span>Quay lại</span></button><button class="linkbtn" id="aResend" onclick="doResend()">Gửi lại mã</button></div>';
   }
   if(mode!=="login"&&mode!=="register")h=khung+h;
-  $("authCard").className="card "+vt;$("authCard").innerHTML=h;show("sA");
+  $("authCard").className="card "+vt;$("authCard").innerHTML=h;show("sA");if(mode==="login")napNho(vt,"aEmail","aPw");
   if(mode==="code")tickResend();
 }
 function aMsg(t,ok){const m=$("aMsg");if(m){m.textContent=t||"";m.className=ok?"ok-inline":"err-inline"}}
@@ -1100,7 +1106,7 @@ async function doLogin(){
   if(!/^[^@\s]+@gmail\.com$/.test(e)){aMsg("Em nhập đúng địa chỉ Gmail (ví dụ: tenem@gmail.com).");return}
   if(!pw){aMsg("Em nhập mật khẩu.");return}
   setBusy(true,"Đang đăng nhập…");const r=await api("login",{email:e,password:pw});setBusy(false,"Đăng nhập");
-  if(r.ok)return loggedIn(r);
+  if(r.ok){luuNho(ROLE==="gv"?"gv":"hs",e,pw);return loggedIn(r)}
   if(r.needVerify){AUTH.purpose="verify";AUTH.cool=Date.now()+60000;return renderAuth("code",r.msg,true)}
   aMsg(r.msg);
 }
@@ -1112,7 +1118,7 @@ async function dnKhung(vt){
   if(!pw)return loi("Nhập mật khẩu.");
   AUTH.email=e;store("cn12_email",e);
   b.disabled=true;b.textContent="Đang đăng nhập…";const r=await api("login",{email:e,password:pw});b.disabled=false;b.textContent="Đăng nhập";
-  if(r.ok)return loggedIn(r);
+  if(r.ok){luuNho(vt,e,pw);return loggedIn(r)}
   if(r.needVerify){AUTH.purpose="verify";AUTH.cool=Date.now()+60000;return renderAuth("code",r.msg,true)}
   loi(r.msg);
 }
@@ -1411,12 +1417,13 @@ const AD={tok:load("cn12_ad"),bai:[],gv:[],tk:[],q:""};
 function renderAD(mode,msg,isOk){
   const khung='<div class="khung ad"><h2>🔑 '+(mode==="ad"?"Đăng nhập QUẢN TRỊ":"Đổi mật khẩu quản trị")+'</h2><button type="button" onclick="'+(mode==="adpw"&&AD.tok&&!AD.phaiDoi?"adVao()":"adVeChon()")+'">◀ '+(mode==="adpw"&&AD.tok&&!AD.phaiDoi?"Quay lại":"Chọn lại")+'</button></div>';
   let h;
-  if(mode==="ad")h=khung+'<form onsubmit="event.preventDefault();adDangNhap()"><input type="text" autocomplete="username" value="quantri" hidden>'+pwField("aPw","Mật khẩu quản trị","current-password")+
+  if(mode==="ad")h=khung+'<form onsubmit="event.preventDefault();adDangNhap()"><input type="text" autocomplete="username" value="quantri" hidden>'+pwField("aPw","Mật khẩu quản trị","current-password")+nhoBox("ad")+
     '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">Đăng nhập quản trị</button></form>';
   else h=khung+(AD.phaiDoi?'<div class="warnbox">Đây là lần đầu đăng nhập bằng mật khẩu mặc định. Thầy đặt mật khẩu riêng để bảo vệ trang quản trị.</div>':'')+
     '<form onsubmit="event.preventDefault();adDoiMK()"><input type="text" autocomplete="username" value="quantri" hidden>'+pwField("aPw0","Mật khẩu hiện tại","current-password")+pwField("aPw","Mật khẩu mới (ít nhất 8 ký tự, có chữ và số)","new-password")+pwField("aPw2","Nhập lại mật khẩu mới","new-password")+
     '<div class="'+(isOk?"ok-inline":"err-inline")+'" id="aMsg">'+esc(msg||"")+'</div><button class="btn full" id="aBtn" type="submit">Lưu mật khẩu mới</button></form>';
   $("authCard").className="card ad";$("authCard").innerHTML=h;show("sA");
+  if(mode==="ad")napNho("ad",null,"aPw");
   const f=$(mode==="ad"?"aPw":"aPw0");if(f)setTimeout(()=>f.focus(),50);
 }
 function adVeChon(){ROLE="hs";store("cn12_role","hs");renderAuth("chon")}
@@ -1436,6 +1443,7 @@ async function adDangNhap(){
   const pw=$("aPw").value;if(!pw)return aMsg("Nhập mật khẩu quản trị.");
   setBusy(true,"Đang kiểm tra…");const r=await api("adLogin",{pw:pw});setBusy(false,"Đăng nhập quản trị");
   if(!r.ok)return aMsg(r.msg);
+  luuNho("ad","",pw);
   AD.tok=r.token;store("cn12_ad",r.token);ROLE="ad";store("cn12_role","ad");
   if(r.mustChange){AD.phaiDoi=true;return renderAuth("adpw","Đăng nhập được rồi. Thầy đổi mật khẩu mặc định trước khi dùng.",true)}
   adVao();
