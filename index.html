@@ -226,7 +226,12 @@ table.lv td:first-child{text-align:left}
 .ltc h3{margin:0 0 8px;font-size:18px}.ltb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #c8e6c9;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer;font-family:inherit;font-size:16px;color:var(--ink)}
 .ltb:hover{background:#f1f8e9}.ltn{flex:none;background:#2e7d32;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}.ltt{flex:1;min-width:0}.ltp{flex:none;color:#2e7d32;font-size:18px}
 @media (max-width:420px){.m3 span{display:none}.m3 b{font-size:15px}.m3 i{font-size:30px}}
-.sntop{display:flex;align-items:center;gap:10px;margin:0 0 8px}.snten{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.snten b{color:#1b5e20;font-size:18px}.snten span{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snmo{flex:none;font-size:22px;text-decoration:none;color:#2e7d32;padding:4px 8px;border:1px solid #c8e6c9;border-radius:10px;background:#fff}
+.sntop{display:flex;align-items:center;gap:8px;margin:0 0 8px;position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0}
+.snhome{flex:none;display:flex;align-items:center;gap:6px;background:#2e7d32;color:#fff;border:0;border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(46,125,50,.35)}
+.snten{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;background:#e8f5e9;border:2px solid #81c784;border-radius:14px;padding:6px 10px}.snten b{color:#1b5e20;font-size:17px}.snten span{font-size:13px;color:#33691e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.snplay{flex:none;background:linear-gradient(180deg,#ffb300,#f57c00);color:#1a1200;border:0;border-radius:14px;padding:12px 14px;font:inherit;font-size:17px;font-weight:900;min-width:104px;cursor:pointer;box-shadow:0 4px 14px rgba(245,124,0,.55)}
+.snplay.dang{background:linear-gradient(180deg,#ef5350,#c62828);color:#fff;animation:snnhip 1.6s infinite}@keyframes snnhip{0%{box-shadow:0 0 0 0 rgba(239,83,80,.55)}70%{box-shadow:0 0 0 12px rgba(239,83,80,0)}100%{box-shadow:0 0 0 0 rgba(239,83,80,0)}}
+@media (max-width:420px){.snhome span{display:none}.snhome{font-size:20px;padding:10px}}
 .snbox{border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);background:#fff}.snbox iframe{width:100%;height:70vh;border:0;display:block}
 .snchon{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.snb{text-decoration:none;border:1px solid #a5d6a7;background:#fff;color:#2e7d32;border-radius:18px;padding:5px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.snb.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
 details.sntt summary{cursor:pointer;font-weight:700;color:#2e7d32}details.sntt[open] summary{margin-bottom:8px}
@@ -434,10 +439,11 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 
 <!-- 2. LÍ THUYẾT -->
 <div id="s1b" class="wrap hidden">
-  <div class="sntop"><button class="homebtn" style="margin:0" onclick="veTrangChu()">🏠 Trang chủ</button><div class="snten"><b>🎧 Nghe bài học</b><span id="thSub"></span></div><a id="snMo" class="snmo" target="_blank" rel="noopener" title="Mở toàn màn hình">⛶</a></div>
+  <div class="sntop"><button class="snhome" onclick="veTrangChu()">🏠<span>Trang chủ</span></button><div class="snten"><b>🎧 Nghe bài học</b><span id="thSub"></span></div><button class="snplay" id="snPlay" onclick="snBamNghe()">▶ Nghe</button></div>
   <div class="snchon" id="snChon"></div>
   <div class="snbox"><iframe id="snFrame" title="Sách nói" allow="autoplay"></iframe></div>
   <button class="btn full" id="snLam" style="margin-top:8px" onclick="lamSauNghe()">✍️ Nghe xong – Làm bài tập phần này</button>
+  <div style="text-align:center;margin-top:6px;font-size:14px"><a id="snMo" target="_blank" rel="noopener" style="color:#2e7d32">⛶ Mở sách nói toàn màn hình</a></div>
 </div>
 
 <!-- 3. LÀM BÀI -->
@@ -699,6 +705,12 @@ function dsBaiSN(c){const ln=lessonOf(c);if(ln)return [+ln.replace(/\D/g,"")];
   return [].concat(...poolTopics(c).map(t=>((TOPIC[t]&&TOPIC[t].lessons)||"").match(/Bài\s*\d+/g)||[])).map(x=>+x.replace(/\D/g,"")).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)}
 function vuaSN(){const f=$("snFrame");if(!f||$("s1b").classList.contains("hidden"))return;const t=f.getBoundingClientRect().top+window.scrollY;f.style.height=Math.max(380,window.innerHeight-t-66)+"px"}
 window.addEventListener("resize",vuaSN);
+function snDoc(){try{return $("snFrame").contentWindow.document}catch(e){return null}}
+function snNut(){const d=snDoc();return d&&(d.getElementById("play")||d.getElementById("pp"))}
+function snBamNghe(){const b=snNut();if(b){b.click();setTimeout(snDongBo,150)}else window.open($("snMo").href,"_blank")}
+function snDongBo(){const p=$("snPlay");if(!p)return;const b=snNut(),dang=!!(b&&(b.classList.contains("dang")||/Tạm dừng/.test(b.textContent)));
+  p.textContent=dang?"❚❚ Tạm dừng":"▶ Nghe";p.classList.toggle("dang",dang)}
+setInterval(()=>{if($("s1b")&&!$("s1b").classList.contains("hidden"))snDongBo()},600);
 function moSachNoi(n){const u=SACH_NOI+"#bai-"+n;$("snFrame").src=u;$("snMo").href=u;document.querySelectorAll("#snChon .snb").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
 function showTheory(){
   cancelAnimationFrame(raf);
