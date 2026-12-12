@@ -224,7 +224,7 @@ table.lv td:first-child{text-align:left}
 .mhead{border-top:6px solid}.mhead.lt{border-top-color:#2e7d32}.mhead.bt{border-top-color:#1565c0}.mhead.kt{border-top-color:#e65100}
 .mhead.lt h2{color:#1b5e20}.mhead.bt h2{color:#0d47a1}.mhead.kt h2{color:#bf360c}
 .ltc h3{margin:0 0 8px;font-size:18px}.ltb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #c8e6c9;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer;font-family:inherit;font-size:16px;color:var(--ink)}
-.ltb:hover{background:#f1f8e9}.ltn{flex:none;background:#2e7d32;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}.ltt{flex:1;min-width:0}.ltp{flex:none;color:#2e7d32;font-size:18px}
+.ltb:hover{background:#f1f8e9}.ltn{flex:none;background:#2e7d32;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}.ltt{flex:1;min-width:0;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:8px 10px;font-weight:700;color:#1b5e20;line-height:1.35}.ltc.ts .ltt{background:#e1f5fe;border-color:#81d4fa;color:#01579b}.ltc.ts .ltn{background:#0277bd}.ltc.ts .ltp{color:#0277bd}.ltp{flex:none;color:#2e7d32;font-size:18px}
 @media (max-width:420px){.m3 span{display:none}.m3 b{font-size:15px}.m3 i{font-size:30px}}
 .sntop{display:flex;align-items:center;gap:8px;margin:0 0 8px;position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0}
 .snhome{flex:none;display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#ffb300,#f57c00);color:#1a1200;border:0;border-radius:14px;padding:12px 12px;font:inherit;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(245,124,0,.55)}
@@ -311,7 +311,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 <div id="sA" class="wrap">
   <div class="hero">
     <h1>Ôn thi TN THPT – Công nghệ 12</h1>
-    <div class="sub">Lâm nghiệp – Thuỷ sản · SGK Kết nối tri thức với cuộc sống</div>
+    <div class="sub">Lâm nghiệp – Thuỷ sản</div>
   </div>
   <div class="card" id="authCard"><div class="loading">Đang kiểm tra đăng nhập…</div></div>
 </div>
@@ -339,7 +339,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 <div id="s0" class="wrap hidden">
   <div class="hero">
     <h1>Ôn thi TN THPT – Công nghệ 12</h1>
-    <div class="sub">Lâm nghiệp – Thuỷ sản · SGK Kết nối tri thức với cuộc sống</div>
+    <div class="sub">Lâm nghiệp – Thuỷ sản</div>
   </div>
   <div class="card hello">
     <div><b id="helloName">Xin chào</b><div class="sub" id="helloInfo"></div></div>
@@ -351,7 +351,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
     <button class="m3 kt" id="m3kt" onclick="chonMuc('kt')"><i>📝</i><b>Bài kiểm tra</b><span>Thầy cô giao cho lớp</span><em class="m3so hidden" id="m3so"></em></button>
   </div>
   <div class="muc3 hidden" id="mucLT">
-    <div class="card mhead lt"><h2>🎧 Ôn tập lý thuyết</h2><div class="sub">Chọn bài để nghe sách nói: có hình, ý chính và lời giảng, câu đang đọc được tô vàng. Nghe xong có thể làm bài tập ngay bài đó.</div></div>
+    <div class="card mhead lt"><h2>🎧 Ôn tập lý thuyết</h2><div class="sub">Chọn bài để ôn: có ý chính, sơ đồ, bảng so sánh và nút nghe giảng. Ôn xong có thể làm bài tập ngay bài đó.</div></div>
     <div id="ltList"><div class="card"><div class="loading">Đang tải danh sách bài…</div></div></div>
   </div>
   <div class="muc3 hidden" id="mucBT">
@@ -624,7 +624,7 @@ function renderLT(){
   if(!B.topics.length){box.innerHTML='<div class="card"><div class="err-inline">Không tải được danh sách bài. Em kiểm tra mạng rồi tải lại trang.</div></div>';return}
   const nhom=(tieu,cls,ids)=>'<div class="grp '+cls+'" style="margin:14px 4px 6px">'+tieu+'</div>'+ids.map(id=>{const t=TOPIC[id];if(!t)return"";
     const ls=String(t.lessons||"").split("\n").map(x=>x.trim()).filter(Boolean);
-    return '<div class="card ltc"><h3>'+esc(t.name)+'</h3>'+ls.map(x=>{const n=(x.match(/^Bài\s*(\d+)/)||[])[1];if(!n)return"";
+    return '<div class="card ltc'+(isTS(id)?' ts':'')+'"><h3>'+esc(t.name)+'</h3>'+ls.map(x=>{const n=(x.match(/^Bài\s*(\d+)/)||[])[1];if(!n)return"";
       return '<button class="ltb" onclick="ngheBai(\''+id+'\','+n+')"><span class="ltn">Bài '+n+'</span><span class="ltt">'+esc(x.replace(/^Bài\s*\d+\.?\s*/,""))+'</span><span class="ltp">▶</span></button>'}).join("")+'</div>'}).join("");
   box.innerHTML=nhom("🌲 Lâm nghiệp","ln",LN_IDS)+nhom("🐟 Thuỷ sản","ts",B.topics.filter(t=>isTS(t.id)).map(t=>t.id));
 }
