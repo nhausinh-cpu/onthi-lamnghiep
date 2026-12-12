@@ -210,6 +210,17 @@ table.lv td:first-child{text-align:left}
 .seg button.on{border-color:var(--green);background:#e8f5e9;color:var(--green)}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g4 div{font-size:14px;color:var(--muted);text-align:center}
 .g2f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.m3{position:relative;border:2px solid transparent;border-radius:16px;padding:14px 8px 12px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .15s}
+.m3 i{font-style:normal;font-size:34px;line-height:1}.m3 b{font-size:17px;line-height:1.2}.m3 span{font-size:13px;line-height:1.25;opacity:.85}
+.m3.lt{background:#e8f5e9;color:#1b5e20}.m3.bt{background:#e3f2fd;color:#0d47a1}.m3.kt{background:#fff3e0;color:#bf360c}
+.m3.on{transform:translateY(-2px)}.m3.lt.on{border-color:#2e7d32;background:#c8e6c9}.m3.bt.on{border-color:#1565c0;background:#bbdefb}.m3.kt.on{border-color:#e65100;background:#ffe0b2}
+.m3so{position:absolute;top:-8px;right:-6px;background:#d32f2f;color:#fff;font-style:normal;font-weight:800;font-size:14px;min-width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 0 0 3px #fff}
+.mhead{border-top:6px solid}.mhead.lt{border-top-color:#2e7d32}.mhead.bt{border-top-color:#1565c0}.mhead.kt{border-top-color:#e65100}
+.mhead.lt h2{color:#1b5e20}.mhead.bt h2{color:#0d47a1}.mhead.kt h2{color:#bf360c}
+.ltc h3{margin:0 0 8px;font-size:18px}.ltb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #c8e6c9;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer;font-family:inherit;font-size:16px;color:var(--ink)}
+.ltb:hover{background:#f1f8e9}.ltn{flex:none;background:#2e7d32;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}.ltt{flex:1;min-width:0}.ltp{flex:none;color:#2e7d32;font-size:18px}
+@media (max-width:420px){.m3 span{display:none}.m3 b{font-size:15px}.m3 i{font-size:30px}}
 .snbox{padding:10px}.snbox iframe{width:100%;height:72vh;min-height:460px;border:0;border-radius:12px;background:#fff;display:block}
 .snchon{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.snb{text-decoration:none;border:1px solid #a5d6a7;background:#fff;color:#2e7d32;border-radius:18px;padding:5px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.snb.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
 .snmo{text-align:right;margin-top:6px;font-size:15px}.snmo a{color:#2e7d32;font-weight:600}
@@ -324,28 +335,40 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
     <div><b id="helloName">Xin chào</b><div class="sub" id="helloInfo"></div></div>
     <div><button class="linkbtn hidden" id="toGV" onclick="gvVeCong()">Cổng giáo viên</button><span class="hidden" id="toGVsep"> · </span><button class="linkbtn" onclick="openProfile(true)">Sửa thông tin</button> · <button class="linkbtn" onclick="logout()">Đăng xuất</button></div>
   </div>
-  <div class="card ktcard">
+  <div class="menu3">
+    <button class="m3 lt" id="m3lt" onclick="chonMuc('lt')"><i>🎧</i><b>Ôn tập lý thuyết</b><span>Nghe sách nói từng bài</span></button>
+    <button class="m3 bt" id="m3bt" onclick="chonMuc('bt')"><i>✍️</i><b>Làm bài tập</b><span>Chọn bài, chủ đề để luyện</span></button>
+    <button class="m3 kt" id="m3kt" onclick="chonMuc('kt')"><i>📝</i><b>Bài kiểm tra</b><span>Thầy cô giao cho lớp</span><em class="m3so hidden" id="m3so"></em></button>
+  </div>
+  <div class="muc3 hidden" id="mucLT">
+    <div class="card mhead lt"><h2>🎧 Ôn tập lý thuyết</h2><div class="sub">Chọn bài để nghe sách nói: có hình, ý chính và lời giảng, câu đang đọc được tô vàng. Nghe xong có thể làm bài tập ngay bài đó.</div></div>
+    <div id="ltList"><div class="card"><div class="loading">Đang tải danh sách bài…</div></div></div>
+  </div>
+  <div class="muc3 hidden" id="mucBT">
+    <div class="card mhead bt"><h2>✍️ Làm bài tập</h2><div class="sub">Chọn một chủ đề, rồi chọn cả chủ đề hoặc từng bài. Mỗi lần vào làm, máy bốc ngẫu nhiên một đề mới từ ngân hàng câu hỏi.</div>
+      <div id="topicList"><div class="loading">Đang tải ngân hàng câu hỏi…</div></div>
+      <div class="err-inline" id="startErr"></div>
+      <button class="btn full" style="margin-top:10px" onclick="goCaptcha()">✍️ Bắt đầu làm bài ▶</button>
+      <div style="text-align:center;margin-top:8px"><button class="linkbtn" onclick="ngheTruoc()">🎧 Nghe lý thuyết phần đã chọn trước khi làm</button></div>
+    </div>
+    <div class="card">
+      <h2>Cấu trúc bài tập</h2>
+      <ul class="info">
+        <li><b>Theo bài:</b> số câu và thời gian tuỳ theo bài, điểm quy về thang 10.</li>
+        <li><b>Theo chủ đề, tổng hợp:</b> làm trong <b>50 phút</b>: 24 câu trắc nghiệm (5 Biết · 10 Hiểu · 9 Vận dụng), mỗi câu 0,25 điểm; 4 câu Đúng/Sai, mỗi câu 1 điểm.</li>
+        <li>Làm xong được xem đáp án và lời giải từng câu.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="muc3 hidden" id="mucKT">
+  <div class="card ktcard mhead kt">
     <h2>📝 Bài kiểm tra</h2>
-    <div class="sub">Nhập mã bài thầy cho, hoặc chọn bài trong danh sách bên dưới.</div>
+    <div class="sub">Bài thầy cô giao cho lớp em. Nhập mã bài thầy cho, hoặc chọn bài trong danh sách bên dưới.</div>
     <form class="ktrow" onsubmit="event.preventDefault();ktVao()"><input id="ktMa" placeholder="Mã bài (vd: 7K2QAB)" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="ktBtn" type="submit">Vào làm</button></form>
     <div class="err-inline" id="ktErr"></div>
     <div id="ktList"></div>
   </div>
-  <div class="card">
-    <h2>Chọn chủ đề ôn tập</h2>
-    <div class="sub">Mỗi lần vào làm, máy bốc ngẫu nhiên một đề mới từ ngân hàng câu hỏi.</div>
-    <div id="topicList"><div class="loading">Đang tải ngân hàng câu hỏi…</div></div>
   </div>
-  <div class="card">
-    <h2>Cấu trúc bài ôn</h2>
-    <ul class="info">
-      <li><b>Bước 1:</b> đọc tóm tắt lí thuyết của chủ đề.</li>
-      <li><b>Ôn theo bài:</b> bấm vào một chủ đề rồi chọn bài muốn ôn. Số câu và thời gian tuỳ theo bài, điểm quy về thang 10.</li>
-      <li><b>Bước 2:</b> làm bài trong <b>50 phút</b>: 24 câu trắc nghiệm (5 Biết · 10 Hiểu · 9 Vận dụng), mỗi câu 0,25 điểm; 4 câu Đúng/Sai, mỗi câu 1 điểm.</li>
-    </ul>
-  </div>
-  <div class="err-inline" id="startErr"></div>
-  <button class="btn full" onclick="goCaptcha()">Bắt đầu ▶</button>
 </div>
 
 <!-- G. CỔNG GIÁO VIÊN -->
@@ -410,11 +433,11 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
   <div class="card">
     <h2>🎧 Nghe bài học</h2>
     <div class="sub" id="thSub"></div>
-    <div class="sub" style="margin-top:6px"><b>Đồng hồ 50 phút chỉ bắt đầu khi em bấm "Vào làm bài".</b></div>
+    <div class="sub" style="margin-top:6px">Nghe xong, em bấm nút cuối trang để làm bài tập đúng phần vừa nghe.</div>
   </div>
   <div class="card snbox"><div class="snchon" id="snChon"></div><iframe id="snFrame" title="Sách nói" allow="autoplay" loading="lazy"></iframe>
     <div class="snmo"><a id="snMo" target="_blank" rel="noopener">⛶ Mở sách nói toàn màn hình</a></div></div>
-  <button class="btn full" onclick="startQuiz()">✍️ Đã ôn xong – Vào làm bài</button>
+  <button class="btn full" id="snLam" onclick="lamSauNghe()">✍️ Nghe xong – Làm bài tập phần này</button>
 </div>
 
 <!-- 3. LÀM BÀI -->
@@ -571,6 +594,7 @@ function topicLabel(code){
 }
 function countQ(code){return B.tn.filter(q=>inPool(q,code)).length}
 function renderTopics(){
+  try{renderLT();chonMuc(MUC,true)}catch(e){}
   if(!B.topics.length){$("topicList").innerHTML='<div class="err-inline">Không tải được ngân hàng câu hỏi. Em kiểm tra mạng rồi tải lại trang.</div>';return}
   const base=String(sel||"").split(":")[0];
   const baiHTML=tid=>{if(base!==tid||!TOPIC[tid])return"";const ls=String(TOPIC[tid].lessons||"").split("\n").map(x=>x.trim()).filter(Boolean);
@@ -585,6 +609,22 @@ function renderTopics(){
   $("topicList").innerHTML=h;
 }
 function pickTopic(c){sel=c;store("cn12_topic",c);renderTopics()}
+let MUC=(()=>{try{return localStorage.getItem("cn12_muc")||"lt"}catch(e){return "lt"}})(),mucDaChon=false;
+function chonMuc(m,tuDong){if(!tuDong){mucDaChon=true;store("cn12_muc",m)}MUC=m;
+  ["lt","bt","kt"].forEach(k=>{$("m3"+k).classList.toggle("on",k===m);$("muc"+k.toUpperCase()).classList.toggle("hidden",k!==m)});
+  if(!tuDong){const e=$("muc"+m.toUpperCase());if(e)e.scrollIntoView({behavior:"smooth",block:"start"})}}
+function renderLT(){
+  const box=$("ltList");if(!box)return;
+  if(!B.topics.length){box.innerHTML='<div class="card"><div class="err-inline">Không tải được danh sách bài. Em kiểm tra mạng rồi tải lại trang.</div></div>';return}
+  const nhom=(tieu,cls,ids)=>'<div class="grp '+cls+'" style="margin:14px 4px 6px">'+tieu+'</div>'+ids.map(id=>{const t=TOPIC[id];if(!t)return"";
+    const ls=String(t.lessons||"").split("\n").map(x=>x.trim()).filter(Boolean);
+    return '<div class="card ltc"><h3>'+esc(t.name)+'</h3>'+ls.map(x=>{const n=(x.match(/^Bài\s*(\d+)/)||[])[1];if(!n)return"";
+      return '<button class="ltb" onclick="ngheBai(\''+id+'\','+n+')"><span class="ltn">Bài '+n+'</span><span class="ltt">'+esc(x.replace(/^Bài\s*\d+\.?\s*/,""))+'</span><span class="ltp">▶</span></button>'}).join("")+'</div>'}).join("");
+  box.innerHTML=nhom("🌲 Lâm nghiệp","ln",LN_IDS)+nhom("🐟 Thuỷ sản","ts",B.topics.filter(t=>isTS(t.id)).map(t=>t.id));
+}
+function ngheBai(tid,n){sel=tid+":"+n;store("cn12_topic",sel);showTheory()}
+function ngheTruoc(){if(!sel){$("startErr").textContent="Em chọn một chủ đề hoặc một bài trước nhé.";return}showTheory()}
+function lamSauNghe(){if(!PROFILE||!PROFILE.name){openProfile(false);return}student.name=PROFILE.name;student.cls=PROFILE.cls;renderTopics();startQuiz()}
 
 let student={name:"",cls:""};
 function goCaptcha(){
@@ -592,7 +632,7 @@ function goCaptcha(){
   student.name=PROFILE.name;student.cls=PROFILE.cls;
   if(!sel||!(sel.indexOf("ALL")===0||TOPIC[String(sel).split(":")[0]])){$("startErr").textContent="Em chọn một chủ đề ôn tập nhé.";window.scrollTo(0,$("topicList").offsetTop-80);return}
   $("startErr").textContent="";
-  showTheory();
+  startQuiz();
 }
 
 /* =================== GẮP THÚ =================== */
@@ -914,6 +954,9 @@ async function ktTaiDS(){
   const box=$("ktList");if(!box||!TOKEN)return;
   const r=await api("ktList",{token:TOKEN});
   if(!r.ok){box.innerHTML="";return}
+  const can=r.ds.filter(x=>x.tt==="Đang mở"&&(x.dangLam||x.daNop<x.soLan)).length;
+  const so=$("m3so");if(so){so.textContent=can;so.classList.toggle("hidden",!can)}
+  if(can&&!mucDaChon)chonMuc("kt",true);
   if(!r.ds.length){box.innerHTML='<div class="sub" style="margin-top:8px">Hiện chưa có bài kiểm tra nào cho lớp em.</div>';return}
   box.innerHTML=r.ds.map(x=>{
     const chip=x.tt==="Đang mở"?"mo":x.tt==="Chưa mở"?"chua":"dong";
