@@ -439,10 +439,10 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 
 <!-- 2. LÍ THUYẾT -->
 <div id="s1b" class="wrap hidden">
-  <div class="sntop"><button class="snhome" onclick="veTrangChu()">🏠<span>Trang chủ</span></button><div class="snten"><b>🎧 Nghe bài học</b><span id="thSub"></span></div><button class="snplay" id="snPlay" onclick="snBamNghe()">▶ Nghe</button></div>
+  <div class="sntop"><button class="snhome" onclick="veTrangChu()">🏠<span>Trang chủ</span></button><div class="snten"><b>📖 Ôn tập lý thuyết</b><span id="thSub"></span></div><button class="snplay" id="snPlay" onclick="snBamNghe()">▶ Nghe</button></div>
   <div class="snchon" id="snChon"></div>
   <div class="snbox"><iframe id="snFrame" title="Sách nói" allow="autoplay"></iframe></div>
-  <button class="btn full" id="snLam" style="margin-top:8px" onclick="lamSauNghe()">✍️ Nghe xong – Làm bài tập phần này</button>
+  <button class="btn full" id="snLam" style="margin-top:8px" onclick="lamSauNghe()">✍️ Ôn xong – Làm bài tập phần này</button>
   <div style="text-align:center;margin-top:6px;font-size:14px"><a id="snMo" target="_blank" rel="noopener" style="color:#2e7d32">⛶ Mở sách nói toàn màn hình</a></div>
 </div>
 
@@ -700,18 +700,18 @@ function lessonTitle(tid,l){
   const line=t.lessons.split("\n").find(s=>s.trim().indexOf(l+".")===0);
   return line?line.trim():l;
 }
-const SACH_NOI="https://nhausinh-cpu.github.io/sach-noi-cn12/doc.html";
+const SACH_NOI="https://nhausinh-cpu.github.io/sach-noi-cn12/index.html",SN_NHUNG=SACH_NOI+"?nhung=1";
 function dsBaiSN(c){const ln=lessonOf(c);if(ln)return [+ln.replace(/\D/g,"")];
   return [].concat(...poolTopics(c).map(t=>((TOPIC[t]&&TOPIC[t].lessons)||"").match(/Bài\s*\d+/g)||[])).map(x=>+x.replace(/\D/g,"")).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)}
 function vuaSN(){const f=$("snFrame");if(!f||$("s1b").classList.contains("hidden"))return;const t=f.getBoundingClientRect().top+window.scrollY;f.style.height=Math.max(380,window.innerHeight-t-66)+"px"}
 window.addEventListener("resize",vuaSN);
 function snDoc(){try{return $("snFrame").contentWindow.document}catch(e){return null}}
-function snNut(){const d=snDoc();return d&&(d.getElementById("play")||d.getElementById("pp"))}
+function snNut(){const d=snDoc();if(!d)return null;const bar=d.getElementById("pbar");if(bar&&!bar.hidden)return d.getElementById("pp");return d.querySelector("article.chon button.nghe")||d.getElementById("play")}
 function snBamNghe(){const b=snNut();if(b){b.click();setTimeout(snDongBo,150)}else window.open($("snMo").href,"_blank")}
 function snDongBo(){const p=$("snPlay");if(!p)return;const b=snNut(),dang=!!(b&&(b.classList.contains("dang")||/Tạm dừng/.test(b.textContent)));
   p.textContent=dang?"❚❚ Tạm dừng":"▶ Nghe";p.classList.toggle("dang",dang)}
 setInterval(()=>{if($("s1b")&&!$("s1b").classList.contains("hidden"))snDongBo()},600);
-function moSachNoi(n){const u=SACH_NOI+"#bai-"+n;$("snFrame").src=u;$("snMo").href=u;document.querySelectorAll("#snChon .snb").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
+function moSachNoi(n){$("snFrame").src=SN_NHUNG+"#b"+n;$("snMo").href=SACH_NOI+"#b"+n;document.querySelectorAll("#snChon .snb").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
 function showTheory(){
   cancelAnimationFrame(raf);
   const ts=poolTopics(sel);
@@ -912,7 +912,7 @@ function finish(){
     '<h3>Bảng đáp án Đúng/Sai</h3><table class="lv"><tr><th>Câu</th><th>a</th><th>b</th><th>c</th><th>d</th><th>Điểm</th></tr>'+
     exam3.map((q,i)=>{let k=0;const cells=q.s.map((s,j)=>{const ok=ans3[i][j]===s.a;if(ok)k++;return '<td class="'+(ok?'k-ok':'k-no')+'">'+(s.a?'Đ':'S')+'</td>'}).join("");return '<tr><td>'+(i+1)+'</td>'+cells+'<td>'+vn(tfPoint(k))+'</td></tr>'}).join("")+'</table>'+
     '<div class="sub" style="margin-top:6px">Ô xanh: em làm đúng · Ô đỏ: em làm sai hoặc bỏ trống.</div>';
-  $("theoryBox2").innerHTML='<div class="snchon">'+dsBaiSN(sel).map(n=>'<a class="snb" target="_blank" rel="noopener" href="'+SACH_NOI+'#bai-'+n+'">🎧 Bài '+n+'</a>').join("")+'</div>';
+  $("theoryBox2").innerHTML='<div class="snchon">'+dsBaiSN(sel).map(n=>'<a class="snb" target="_blank" rel="noopener" href="'+SACH_NOI+'#b'+n+'">🎧 Bài '+n+'</a>').join("")+'</div>';
   show("s3");showReview(2);if(total>=8)confetti();
   lastPayload={token:TOKEN,name:student.name,cls:student.cls,topic:topicLabel(sel),total:total,p2:p2,p3:Math.round(p3*100)/100,
     c2:c2+"/"+exam2.length+" câu",c3:c3+"/"+(exam3.length*4)+" ý",
