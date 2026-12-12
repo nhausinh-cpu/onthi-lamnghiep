@@ -200,6 +200,11 @@ table.lv td:first-child{text-align:left}
 .lesson{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:16px;color:var(--ink)}
 .lesson b{display:block;font-size:16px;line-height:1.35}.lesson span{font-size:14px;color:var(--muted)}
 .lesson.on{border-color:#6a1b9a;background:#f3e5f5}.lesson:disabled{opacity:.45}
+.topic,.lesson{position:relative;padding-left:42px!important}
+.topic::before,.lesson::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:2px solid #b0bec5;border-radius:50%;background:#fff;box-sizing:border-box}
+.topic.on::before{content:"✓";background:var(--green);border-color:var(--green);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.topic.ts.on::before{background:var(--sea);border-color:var(--sea)}
+.lesson.on::before{content:"✓";background:#6a1b9a;border-color:#6a1b9a;color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
 /* cổng giáo viên */
 #sG label,#sAD label{display:block;font-weight:700;margin-top:10px}
 #sG input[type=number],#sAD input[type=number],#sG input[type=datetime-local],#sAD input[type=datetime-local],#sG select,#sAD select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:18px;margin:6px 0 4px;font-family:inherit;background:#fff}
@@ -221,9 +226,9 @@ table.lv td:first-child{text-align:left}
 .ltc h3{margin:0 0 8px;font-size:18px}.ltb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid #c8e6c9;background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer;font-family:inherit;font-size:16px;color:var(--ink)}
 .ltb:hover{background:#f1f8e9}.ltn{flex:none;background:#2e7d32;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}.ltt{flex:1;min-width:0}.ltp{flex:none;color:#2e7d32;font-size:18px}
 @media (max-width:420px){.m3 span{display:none}.m3 b{font-size:15px}.m3 i{font-size:30px}}
-.snbox{padding:10px}.snbox iframe{width:100%;height:72vh;min-height:460px;border:0;border-radius:12px;background:#fff;display:block}
+.sntop{display:flex;align-items:center;gap:10px;margin:0 0 8px}.snten{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.snten b{color:#1b5e20;font-size:18px}.snten span{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snmo{flex:none;font-size:22px;text-decoration:none;color:#2e7d32;padding:4px 8px;border:1px solid #c8e6c9;border-radius:10px;background:#fff}
+.snbox{border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);background:#fff}.snbox iframe{width:100%;height:70vh;border:0;display:block}
 .snchon{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.snb{text-decoration:none;border:1px solid #a5d6a7;background:#fff;color:#2e7d32;border-radius:18px;padding:5px 12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.snb.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
-.snmo{text-align:right;margin-top:6px;font-size:15px}.snmo a{color:#2e7d32;font-weight:600}
 details.sntt summary{cursor:pointer;font-weight:700;color:#2e7d32}details.sntt[open] summary{margin-bottom:8px}
 label.nhomk{display:flex!important;align-items:center;gap:8px;font-weight:500;font-size:16px;margin:8px 0 2px;cursor:pointer}label.nhomk input{width:20px;height:20px;margin:0}
 .mkdong{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #eee;align-items:flex-start}.mkdong .lsgio{min-width:44px}
@@ -429,15 +434,10 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
 
 <!-- 2. LÍ THUYẾT -->
 <div id="s1b" class="wrap hidden">
-  <button class="homebtn" onclick="veTrangChu()">🏠 Trang chủ</button>
-  <div class="card">
-    <h2>🎧 Nghe bài học</h2>
-    <div class="sub" id="thSub"></div>
-    <div class="sub" style="margin-top:6px">Nghe xong, em bấm nút cuối trang để làm bài tập đúng phần vừa nghe.</div>
-  </div>
-  <div class="card snbox"><div class="snchon" id="snChon"></div><iframe id="snFrame" title="Sách nói" allow="autoplay" loading="lazy"></iframe>
-    <div class="snmo"><a id="snMo" target="_blank" rel="noopener">⛶ Mở sách nói toàn màn hình</a></div></div>
-  <button class="btn full" id="snLam" onclick="lamSauNghe()">✍️ Nghe xong – Làm bài tập phần này</button>
+  <div class="sntop"><button class="homebtn" style="margin:0" onclick="veTrangChu()">🏠 Trang chủ</button><div class="snten"><b>🎧 Nghe bài học</b><span id="thSub"></span></div><a id="snMo" class="snmo" target="_blank" rel="noopener" title="Mở toàn màn hình">⛶</a></div>
+  <div class="snchon" id="snChon"></div>
+  <div class="snbox"><iframe id="snFrame" title="Sách nói" allow="autoplay"></iframe></div>
+  <button class="btn full" id="snLam" style="margin-top:8px" onclick="lamSauNghe()">✍️ Nghe xong – Làm bài tập phần này</button>
 </div>
 
 <!-- 3. LÀM BÀI -->
@@ -697,14 +697,16 @@ function lessonTitle(tid,l){
 const SACH_NOI="https://nhausinh-cpu.github.io/sach-noi-cn12/doc.html";
 function dsBaiSN(c){const ln=lessonOf(c);if(ln)return [+ln.replace(/\D/g,"")];
   return [].concat(...poolTopics(c).map(t=>((TOPIC[t]&&TOPIC[t].lessons)||"").match(/Bài\s*\d+/g)||[])).map(x=>+x.replace(/\D/g,"")).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)}
+function vuaSN(){const f=$("snFrame");if(!f||$("s1b").classList.contains("hidden"))return;const t=f.getBoundingClientRect().top+window.scrollY;f.style.height=Math.max(380,window.innerHeight-t-66)+"px"}
+window.addEventListener("resize",vuaSN);
 function moSachNoi(n){const u=SACH_NOI+"#bai-"+n;$("snFrame").src=u;$("snMo").href=u;document.querySelectorAll("#snChon .snb").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))}
 function showTheory(){
   cancelAnimationFrame(raf);
   const ts=poolTopics(sel);
-  $("thSub").textContent="Chủ đề: "+topicLabel(sel)+". Bấm ▶ trong sách nói để nghe; sách tự đọc tiếp các mục sau.";
+  $("thSub").textContent=topicLabel(sel);
   const ds=dsBaiSN(sel);
   $("snChon").innerHTML=ds.length>1?ds.map(n=>'<button type="button" class="snb" data-n="'+n+'" onclick="moSachNoi('+n+')">Bài '+n+'</button>').join(""):"";
-  show("s1b");moSachNoi(ds[0]||1);
+  show("s1b");moSachNoi(ds[0]||1);setTimeout(vuaSN,30);
 }
 
 /* =================== TẠO ĐỀ NGẪU NHIÊN =================== */
