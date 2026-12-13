@@ -200,6 +200,12 @@ table.lv td:first-child{text-align:left}
 .lesson{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:16px;color:var(--ink)}
 .lesson b{display:block;font-size:16px;line-height:1.35}.lesson span{font-size:14px;color:var(--muted)}
 .lesson.on{border-color:#6a1b9a;background:#f3e5f5}.lesson:disabled{opacity:.45}
+.topic.mo{grid-column:1/-1;cursor:default}.topic.mo::before{top:22px;transform:none}
+.bcsub{font-size:14px;color:var(--muted);margin:4px 0 6px;font-weight:500}
+.bchk{display:flex!important;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:6px 0;cursor:pointer;font-size:16px;font-weight:600;line-height:1.35}
+.bchk span{font-size:16px;font-weight:600}.bchk input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#2e7d32}.topic.ts .bchk input{accent-color:#0277bd}
+.bchk:has(input:checked){border-color:#81c784;background:#f1f8e9}.topic.ts .bchk:has(input:checked){border-color:#4fc3f7;background:#e1f5fe}
+.bchk.tat{opacity:.45;cursor:default}.bcnut{font-size:14px;margin-top:4px}
 .topic,.lesson{position:relative;padding-left:42px!important}
 .topic::before,.lesson::before{content:"";position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;border:2px solid #b0bec5;border-radius:50%;background:#fff;box-sizing:border-box}
 .topic.on::before{content:"✓";background:var(--green);border-color:var(--green);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -355,7 +361,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
     <div id="ltList"><div class="card"><div class="loading">Đang tải danh sách bài…</div></div></div>
   </div>
   <div class="muc3 hidden" id="mucBT">
-    <div class="card mhead bt"><h2>✍️ Làm bài tập</h2><div class="sub">Chọn một chủ đề, rồi chọn cả chủ đề hoặc từng bài. Mỗi lần vào làm, máy bốc ngẫu nhiên một đề mới từ ngân hàng câu hỏi.</div>
+    <div class="card mhead bt"><h2>✍️ Làm bài tập</h2><div class="sub">Chọn một chủ đề, rồi tick chọn một hoặc nhiều bài muốn làm. Mỗi lần vào làm, máy bốc ngẫu nhiên một đề mới từ ngân hàng câu hỏi.</div>
       <div id="topicList"><div class="loading">Đang tải ngân hàng câu hỏi…</div></div>
       <div class="err-inline" id="startErr"></div>
       <button class="btn full" style="margin-top:10px" onclick="goCaptcha()">✍️ Bắt đầu làm bài ▶</button>
@@ -364,7 +370,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
     <div class="card">
       <h2>Cấu trúc bài tập</h2>
       <ul class="info">
-        <li><b>Theo bài:</b> số câu và thời gian tuỳ theo bài, điểm quy về thang 10.</li>
+        <li><b>Chọn một vài bài:</b> số câu và thời gian tuỳ theo số câu hỏi của các bài đã chọn, điểm quy về thang 10.</li>
         <li><b>Theo chủ đề, tổng hợp:</b> làm trong <b>50 phút</b>: 24 câu trắc nghiệm (5 Biết · 10 Hiểu · 9 Vận dụng), mỗi câu 0,25 điểm; 4 câu Đúng/Sai, mỗi câu 1 điểm.</li>
         <li>Làm xong được xem đáp án và lời giải từng câu.</li>
       </ul>
@@ -585,8 +591,10 @@ function closeZoom(){$("zoom").classList.add("hidden")}
 
 /* =================== CHỌN CHỦ ĐỀ =================== */
 let sel=load("cn12_topic")||"";
-function lessonOf(code){const m=String(code||"").match(/:(\d+)$/);return m?"Bài "+m[1]:""}
-function inPool(q,code){return poolTopics(code).indexOf(q.t)>=0&&(!lessonOf(code)||q.l===lessonOf(code))}
+function lessonsOf(code){const m=String(code||"").match(/:([\d,]+)$/);return m?m[1].split(",").filter(Boolean).map(n=>"Bài "+n):[]}
+function lessonOf(code){const l=lessonsOf(code);return l.length===1?l[0]:""}
+function inPool(q,code){const ls=lessonsOf(code);return poolTopics(code).indexOf(q.t)>=0&&(!ls.length||ls.indexOf(q.l)>=0)}
+function baiCuaChuDe(tid){return String((TOPIC[tid]&&TOPIC[tid].lessons)||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:(x.match(/^Bài\s*(\d+)/)||[])[1],t:x})).filter(x=>x.n)}
 function poolTopics(code){
   code=String(code||"").split(":")[0];
   if(code==="ALL")return B.topics.map(t=>t.id);
@@ -596,6 +604,7 @@ function poolTopics(code){
 }
 function topicLabel(code){
   if(lessonOf(code)){const b=String(code).split(":")[0];return lessonTitle(b,lessonOf(code))}
+  if(lessonsOf(code).length){const b=String(code).split(":")[0];return (TOPIC[b]?TOPIC[b].name:b)+" – "+lessonsOf(code).join(", ")}
   return code==="ALL"?"Tổng hợp cả năm":code==="ALL-LN"?"Tổng hợp Lâm nghiệp":code==="ALL-TS"?"Tổng hợp Thuỷ sản":(TOPIC[code]?TOPIC[code].name:code);
 }
 function countQ(code){return B.tn.filter(q=>inPool(q,code)).length}
@@ -603,18 +612,24 @@ function renderTopics(){
   try{renderLT();chonMuc(MUC,true)}catch(e){}
   if(!B.topics.length){$("topicList").innerHTML='<div class="err-inline">Không tải được ngân hàng câu hỏi. Em kiểm tra mạng rồi tải lại trang.</div>';return}
   const base=String(sel||"").split(":")[0];
-  const baiHTML=tid=>{if(base!==tid||!TOPIC[tid])return"";const ls=String(TOPIC[tid].lessons||"").split("\n").map(x=>x.trim()).filter(Boolean);
-    return '<div class="grp bai2">📖 Ôn theo bài – '+esc(TOPIC[tid].name)+'</div><div class="lessons">'+
-      '<button class="lesson'+(sel===tid?' on':'')+'" onclick="pickTopic(\''+tid+'\')"><b>Cả chủ đề</b></button>'+
-      ls.map(x=>{const n=(x.match(/^Bài\s*(\d+)/)||[])[1];if(!n)return"";const c=tid+":"+n,k=countQ(c);
-        return '<button class="lesson'+(sel===c?' on':'')+'" '+(k?'':'disabled ')+'onclick="pickTopic(\''+c+'\')"><b>'+esc(x)+'</b></button>'}).join("")+'</div>'};
-  const btn=(code,cls)=>'<button class="topic '+cls+(base===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b></button>';
-  let h='<div class="grp ln">🌲 Lâm nghiệp</div><div class="topics">'+LN_IDS.map(id=>btn(id,"ln")).join("")+'</div>'+LN_IDS.map(baiHTML).join("");
-  h+='<div class="grp ts">🐟 Thuỷ sản</div><div class="topics">'+B.topics.filter(t=>isTS(t.id)).map(t=>btn(t.id,"ts")).join("")+'</div>'+B.topics.filter(t=>isTS(t.id)).map(t=>baiHTML(t.id)).join("");
+  const chon=lessonsOf(sel);
+  const btn=(code,cls)=>{
+    if(base!==code||!TOPIC[code]||!baiCuaChuDe(code).length)return '<button class="topic '+cls+(base===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b></button>';
+    const ls=baiCuaChuDe(code);
+    return '<div class="topic '+cls+' on mo"><b>'+esc(TOPIC[code].name)+'</b><div class="bcsub">Tick chọn bài muốn làm (chọn được nhiều bài):</div>'+
+      ls.map(x=>{const k=countQ(code+":"+x.n),co=!chon.length||chon.indexOf("Bài "+x.n)>=0;
+        return '<label class="bchk'+(k?'':' tat')+'"><input type="checkbox" '+(co&&k?'checked ':'')+(k?'':'disabled ')+'onchange="tickBai(\''+code+'\','+x.n+',this.checked)"><span>'+esc(x.t)+'</span></label>'}).join("")+
+      '<div class="bcnut"><button type="button" class="linkbtn" onclick="tickTatCa(\''+code+'\',true)">Chọn tất cả</button> · <button type="button" class="linkbtn" onclick="tickTatCa(\''+code+'\',false)">Bỏ chọn</button></div></div>'};
+  let h='<div class="grp ln">🌲 Lâm nghiệp</div><div class="topics">'+LN_IDS.map(id=>btn(id,"ln")).join("")+'</div>';
+  h+='<div class="grp ts">🐟 Thuỷ sản</div><div class="topics">'+B.topics.filter(t=>isTS(t.id)).map(t=>btn(t.id,"ts")).join("")+'</div>';
   h+='<div class="grp th">📚 Tổng hợp</div><div class="topics">'+btn("ALL-LN","ln")+btn("ALL-TS","ts")+btn("ALL","")+'</div>';
   $("topicList").innerHTML=h;
 }
 function pickTopic(c){sel=c;store("cn12_topic",c);renderTopics()}
+function tickBai(tid,n,on){const all=baiCuaChuDe(tid).filter(x=>countQ(tid+":"+x.n)).map(x=>x.n);let cur=lessonsOf(sel).map(x=>x.replace(/\D/g,""));if(String(sel).split(":")[0]!==tid||!cur.length)cur=all.slice();
+  n=String(n);cur=cur.filter(x=>x!==n);if(on)cur.push(n);cur=all.filter(x=>cur.indexOf(x)>=0);
+  sel=cur.length===all.length?tid:tid+":"+(cur.length?cur.join(","):"0");store("cn12_topic",sel);$("startErr").textContent="";renderTopics()}
+function tickTatCa(tid,on){sel=on?tid:tid+":0";store("cn12_topic",sel);renderTopics()}
 let MUC=(()=>{try{return localStorage.getItem("cn12_muc")||"lt"}catch(e){return "lt"}})(),mucDaChon=false;
 function chonMuc(m,tuDong){if(!tuDong){mucDaChon=true;store("cn12_muc",m)}MUC=m;
   ["lt","bt","kt"].forEach(k=>{$("m3"+k).classList.toggle("on",k===m);$("muc"+k.toUpperCase()).classList.toggle("hidden",k!==m)});
@@ -629,13 +644,14 @@ function renderLT(){
   box.innerHTML=nhom("🌲 Lâm nghiệp","ln",LN_IDS)+nhom("🐟 Thuỷ sản","ts",B.topics.filter(t=>isTS(t.id)).map(t=>t.id));
 }
 function ngheBai(tid,n){sel=tid+":"+n;store("cn12_topic",sel);showTheory()}
-function ngheTruoc(){if(!sel){$("startErr").textContent="Em chọn một chủ đề hoặc một bài trước nhé.";return}showTheory()}
+function ngheTruoc(){if(/:0$/.test(String(sel))){$("startErr").textContent="Em tick chọn ít nhất một bài nhé.";return}if(!sel){$("startErr").textContent="Em chọn một chủ đề hoặc một bài trước nhé.";return}showTheory()}
 function lamSauNghe(){if(!PROFILE||!PROFILE.name){openProfile(false);return}student.name=PROFILE.name;student.cls=PROFILE.cls;renderTopics();startQuiz()}
 
 let student={name:"",cls:""};
 function goCaptcha(){
   if(!PROFILE||!PROFILE.name){openProfile(false);return}
   student.name=PROFILE.name;student.cls=PROFILE.cls;
+  if(/:0$/.test(String(sel))){$("startErr").textContent="Em tick chọn ít nhất một bài nhé.";return}
   if(!sel||!(sel.indexOf("ALL")===0||TOPIC[String(sel).split(":")[0]])){$("startErr").textContent="Em chọn một chủ đề ôn tập nhé.";window.scrollTo(0,$("topicList").offsetTop-80);return}
   $("startErr").textContent="";
   startQuiz();
@@ -701,7 +717,7 @@ function lessonTitle(tid,l){
   return line?line.trim():l;
 }
 const SACH_NOI="https://nhausinh-cpu.github.io/sach-noi-cn12/index.html",SN_NHUNG=SACH_NOI+"?nhung=1";
-function dsBaiSN(c){const ln=lessonOf(c);if(ln)return [+ln.replace(/\D/g,"")];
+function dsBaiSN(c){const lns=lessonsOf(c);if(lns.length)return lns.map(x=>+x.replace(/\D/g,""));
   return [].concat(...poolTopics(c).map(t=>((TOPIC[t]&&TOPIC[t].lessons)||"").match(/Bài\s*\d+/g)||[])).map(x=>+x.replace(/\D/g,"")).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)}
 function vuaSN(){const f=$("snFrame");if(!f||$("s1b").classList.contains("hidden"))return;const t=f.getBoundingClientRect().top+window.scrollY;f.style.height=Math.max(380,window.innerHeight-t-66)+"px"}
 window.addEventListener("resize",vuaSN);
@@ -747,7 +763,7 @@ function makeExam(){
 /* =================== LÀM BÀI =================== */
 let EXMIN=EXAM.minutes,exam2=[],exam3=[],ans2=[],ans3=[],part=2,idx=0,timeLeft=EXAM.minutes*60,tick=null,submitted=false,started=0;
 function startQuiz(){try{$("snFrame").src="about:blank"}catch(e){}
-  openModal("📋 Quy chế làm bài"+(lessonOf(sel)?" – "+esc(topicLabel(sel)):""),
+  openModal("📋 Quy chế làm bài"+(lessonsOf(sel).length?" – "+esc(topicLabel(sel)):""),
     '<div>Trong lúc làm bài, hệ thống <b>tự động ghi lại</b>:</div>'+
     '<div class="warnbox">• Rời khỏi bài (chuyển tab, mở app khác, thoát toàn màn hình)<br>• Sao chép, dán, bôi đen nội dung đề<br>• Bấm phím chụp màn hình</div>'+
     '<div>Em làm bài trung thực, tự lực. Chúc em làm bài tốt!</div>',
