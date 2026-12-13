@@ -1610,7 +1610,7 @@ async function adDsGV(){
     (AD.gv.length?AD.gv.map((g,i)=>'<div class="ktitem"><div class="tn">'+esc(g.ten)+'<span class="chip '+(g.cho?'mo':'dong')+'">'+(g.cho?'Đang hoạt động':'Tạm ngưng')+'</span></div>'+
       '<div class="mt">'+esc(g.email)+(g.truong?' · '+esc(g.truong):'')+'</div><div class="mt">Lớp: <b>'+esc(g.lop||"–")+'</b></div>'+
       '<div class="mt">'+q(g.qTao,"Tạo bài KT")+q(g.qXoa,"Xoá bài")+q(g.qWord,"Đề Word")+'</div>'+(g.ghiChu?'<div class="mt">'+esc(g.ghiChu)+'</div>':'')+
-      '<div class="acts"><button class="btn sec" onclick="adFormGV('+i+')">✏️ Sửa</button>'+(g.link?'<a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(g.link)+'">📄 File báo cáo</a>':'')+'</div></div>').join(""):'<div class="sub" style="margin-top:10px">Chưa có giáo viên nào.</div>')+'</div>';
+      '<div class="acts"><button class="btn sec" onclick="adFormGV('+i+')">✏️ Sửa</button><button class="btn danger" onclick="adXoaGV(AD.gv['+i+'].email,AD.gv['+i+'].ten,2)">🗑 Xoá</button>'+(g.link?'<a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(g.link)+'">📄 File báo cáo</a>':'')+'</div></div>').join(""):'<div class="sub" style="margin-top:10px">Chưa có giáo viên nào.</div>')+'</div>';
 }
 function adFormGV(i){
   const g=i>=0?AD.gv[i]:{ten:"",email:"",lop:"",truong:"THPT Tân Lược",cho:true,qTao:true,qXoa:true,qWord:true,dong:0};
@@ -1622,6 +1622,14 @@ function adFormGV(i){
     '<label for="gvTruongF">Trường</label><input id="gvTruongF" type="text" value="'+esc(g.truong)+'">'+
     '<label>Quyền</label><div>'+c("gvCho",g.cho,"Hoạt động (cho xem kết quả)")+c("gvTao",g.qTao,"Tạo bài KT")+c("gvXoa",g.qXoa,"Xoá / khoá bài")+c("gvWord",g.qWord,"Dùng đề Word")+'</div>'+
     '<div class="err-inline" id="gvErrF"></div><button class="btn full" id="gvLuuF" onclick="adLuuGV('+(g.dong||0)+')">💾 Lưu</button></div>';
+}
+function adXoaGV(email,ten,tab,iTK){
+  const chay=async()=>{closeModal();openModal("Đang xoá…","Thầy chờ chút nhé.",[]);
+    const r=await apiAD("adXoaGV",{email:email});closeModal();if(r.daXuLy)return;
+    if(!r.ok)return openModal("Chưa xoá được",esc(r.msg),[{t:"OK",f:closeModal}]);
+    if(iTK!=null){AD.tk.splice(iTK,1);adVeTK()}else adTab(tab);
+    openModal("✅ Đã xoá",esc(r.msg),[{t:"OK",f:closeModal}])};
+  openModal("🗑 Xoá giáo viên?","Xoá <b>"+esc(ten||email)+"</b> ("+esc(email)+") khỏi danh sách giáo viên. Gmail này sẽ không còn quyền giáo viên trên app.<br>Không hoàn tác được.",[{t:"Thôi",c:"sec",f:closeModal},{t:"Xoá",c:"danger",f:chay}]);
 }
 async function adLuuGV(dong){
   const gv={dong:dong,ten:$("gvTenF").value,email:$("gvMailF").value,lop:$("gvLopF").value,truong:$("gvTruongF").value,
@@ -1936,7 +1944,7 @@ function adVeDs(){
     return '<div class="ktitem"><div class="tn">'+(a.gv?'👩‍🏫 ':'🎓 ')+esc(a.ten||"(chưa ghi tên)")+(a.khongTK?'':denHD(a))+(a.tt==="Hoạt động"?'':'<span class="chip '+chip+'">'+esc(a.tt||"–")+'</span>')+'</div>'+
       '<div class="mt">'+esc(a.email)+(a.gv?' · <b>'+esc(a.gv)+'</b>':' · Lớp <b>'+esc(a.lop||"–")+'</b>')+(a.truong?' · '+esc(a.truong):'')+'</div>'+
       (a.last?'<div class="mt">Hoạt động gần nhất: '+esc(a.last)+'</div>':'')+
-      (a.khongTK?'<div class="mt">Giáo viên đã được cấp quyền nhưng chưa đăng ký tài khoản trên app (đăng ký bằng Gmail này ở khung GIÁO VIÊN).</div>':
+      (a.khongTK?'<div class="mt">Giáo viên đã được cấp quyền nhưng chưa đăng ký tài khoản trên app (đăng ký bằng Gmail này ở khung GIÁO VIÊN).</div><div class="acts"><button class="btn danger" onclick="adXoaGV(AD.tk['+a.i+'].email,AD.tk['+a.i+'].ten,0,'+a.i+')">🗑 Xoá</button></div>':
       '<div class="acts"><button class="btn sec" onclick="adLamTK('+a.i+',\'matkhau\')">🔑 Cấp lại MK</button><button class="btn sec" onclick="adLamTK('+a.i+',\'khoa\')">'+(a.tt==="Khoá"?"🔓 Mở khoá":"🔒 Khoá")+'</button><button class="btn sec" onclick="adSuaTK('+a.i+')">✏️ Sửa</button><button class="btn danger" onclick="adLamTK('+a.i+',\'xoa\')">🗑 Xoá</button></div>')+'</div>'}).join(""):'<div class="sub" style="margin-top:8px">Không có tài khoản nào phù hợp.</div>');
 }
 function denHD(a){
