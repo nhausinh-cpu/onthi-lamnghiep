@@ -200,7 +200,7 @@ table.lv td:first-child{text-align:left}
 .lesson{border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font-family:inherit;font-size:16px;color:var(--ink)}
 .lesson b{display:block;font-size:16px;line-height:1.35}.lesson span{font-size:14px;color:var(--muted)}
 .lesson.on{border-color:#6a1b9a;background:#f3e5f5}.lesson:disabled{opacity:.45}
-.topic.mo{grid-column:1/-1;cursor:default}.topic.mo::before{top:22px;transform:none}
+.topic.mo{grid-column:1/-1;cursor:default}.mohead{display:block;cursor:pointer}.topic.mo::before{top:22px;transform:none}
 .bcsub{font-size:14px;color:var(--muted);margin:4px 0 6px;font-weight:500}
 .bchk{display:flex!important;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:6px 0;cursor:pointer;font-size:16px;font-weight:600;line-height:1.35}
 .bchk span{font-size:16px;font-weight:600}.bchk input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#2e7d32}.topic.ts .bchk input{accent-color:#0277bd}
@@ -361,7 +361,7 @@ table.kqt td.l{text-align:left}table.kqt th{background:#e8f5e9}
     <div id="ltList"><div class="card"><div class="loading">Đang tải danh sách bài…</div></div></div>
   </div>
   <div class="muc3 hidden" id="mucBT">
-    <div class="card mhead bt"><h2>✍️ Làm bài tập</h2><div class="sub">Chọn một chủ đề, rồi tick chọn một hoặc nhiều bài muốn làm. Mỗi lần vào làm, máy bốc ngẫu nhiên một đề mới từ ngân hàng câu hỏi.</div>
+    <div class="card mhead bt"><h2>✍️ Làm bài tập</h2><div class="sub">Bấm chọn một hoặc nhiều chủ đề, rồi tick các bài muốn làm. Mỗi lần vào làm, máy bốc ngẫu nhiên một đề mới từ ngân hàng câu hỏi.</div>
       <div id="topicList"><div class="loading">Đang tải ngân hàng câu hỏi…</div></div>
       <div class="err-inline" id="startErr"></div>
       <button class="btn full" style="margin-top:10px" onclick="goCaptcha()">✍️ Bắt đầu làm bài ▶</button>
@@ -591,11 +591,17 @@ function closeZoom(){$("zoom").classList.add("hidden")}
 
 /* =================== CHỌN CHỦ ĐỀ =================== */
 let sel=load("cn12_topic")||"";
-function lessonsOf(code){const m=String(code||"").match(/:([\d,]+)$/);return m?m[1].split(",").filter(Boolean).map(n=>"Bài "+n):[]}
+function lessonsOf(code){const m=String(code||"").match(/:([\d,]+)$/);return m?m[1].split(",").filter(x=>x&&x!=="0").map(n=>"Bài "+n):[]}
+function chuDeCuaBai(n){n=String(n);return B.topics.map(t=>t.id).find(id=>baiCuaChuDe(id).some(x=>x.n===n))}
+function bSet(c){c=String(c||"");if(!c||/^ALL/.test(c))return [];const b=c.split(":")[0];
+  if(b==="B")return lessonsOf(c).map(x=>x.replace(/\D/g,""));
+  const ls=lessonsOf(c);return ls.length?ls.map(x=>x.replace(/\D/g,"")):baiCuaChuDe(b).map(x=>x.n)}
 function lessonOf(code){const l=lessonsOf(code);return l.length===1?l[0]:""}
-function inPool(q,code){const ls=lessonsOf(code);return poolTopics(code).indexOf(q.t)>=0&&(!ls.length||ls.indexOf(q.l)>=0)}
+const _POOL={};function poolInfo(code){return _POOL[code]||(_POOL[code]={ts:poolTopics(code),ls:lessonsOf(code)})}
+function inPool(q,code){const p=poolInfo(code);return p.ts.indexOf(q.t)>=0&&(!p.ls.length||p.ls.indexOf(q.l)>=0)}
 function baiCuaChuDe(tid){return String((TOPIC[tid]&&TOPIC[tid].lessons)||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:(x.match(/^Bài\s*(\d+)/)||[])[1],t:x})).filter(x=>x.n)}
 function poolTopics(code){
+  if(/^B:/.test(String(code||"")))return lessonsOf(code).map(x=>chuDeCuaBai(x.replace(/\D/g,""))).filter((x,i,a)=>x&&a.indexOf(x)===i);
   code=String(code||"").split(":")[0];
   if(code==="ALL")return B.topics.map(t=>t.id);
   if(code==="ALL-LN")return LN_IDS.slice();
@@ -603,33 +609,39 @@ function poolTopics(code){
   return [code];
 }
 function topicLabel(code){
-  if(lessonOf(code)){const b=String(code).split(":")[0];return lessonTitle(b,lessonOf(code))}
+  if(lessonOf(code)&&!/^B:/.test(String(code))){const b=String(code).split(":")[0];return lessonTitle(b,lessonOf(code))}
+  if(/^B:/.test(String(code))){const ls=lessonsOf(code),ts=poolTopics(code);
+    if(ts.length===1&&ls.length===baiCuaChuDe(ts[0]).length)return TOPIC[ts[0]].name;
+    if(ls.length===1)return lessonTitle(ts[0],ls[0]);
+    return (ts.length===1?TOPIC[ts[0]].name+" – ":"")+ls.join(", ")}
   if(lessonsOf(code).length){const b=String(code).split(":")[0];return (TOPIC[b]?TOPIC[b].name:b)+" – "+lessonsOf(code).join(", ")}
   return code==="ALL"?"Tổng hợp cả năm":code==="ALL-LN"?"Tổng hợp Lâm nghiệp":code==="ALL-TS"?"Tổng hợp Thuỷ sản":(TOPIC[code]?TOPIC[code].name:code);
 }
-function countQ(code){return B.tn.filter(q=>inPool(q,code)).length}
+const _CQ={};function countQ(code){return _CQ[code]!=null?_CQ[code]:(_CQ[code]=B.tn.filter(q=>inPool(q,code)).length)}
 function renderTopics(){
   try{renderLT();chonMuc(MUC,true)}catch(e){}
   if(!B.topics.length){$("topicList").innerHTML='<div class="err-inline">Không tải được ngân hàng câu hỏi. Em kiểm tra mạng rồi tải lại trang.</div>';return}
   const base=String(sel||"").split(":")[0];
-  const chon=lessonsOf(sel);
+  const chon=bSet(sel);
   const btn=(code,cls)=>{
-    if(base!==code||!TOPIC[code]||!baiCuaChuDe(code).length)return '<button class="topic '+cls+(base===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b></button>';
-    const ls=baiCuaChuDe(code);
-    return '<div class="topic '+cls+' on mo"><b>'+esc(TOPIC[code].name)+'</b><div class="bcsub">Tick chọn bài muốn làm (chọn được nhiều bài):</div>'+
-      ls.map(x=>{const k=countQ(code+":"+x.n),co=!chon.length||chon.indexOf("Bài "+x.n)>=0;
+    const lsAll=TOPIC[code]?baiCuaChuDe(code):[],mo=lsAll.some(x=>chon.indexOf(x.n)>=0);
+    if(!mo)return '<button class="topic '+cls+(sel===code?' on':'')+'" onclick="pickTopic(\''+code+'\')"><b>'+esc(topicLabel(code))+'</b></button>';
+    return '<div class="topic '+cls+' on mo"><b class="mohead" onclick="pickTopic(\''+code+'\')">'+esc(TOPIC[code].name)+'</b><div class="bcsub">Tick chọn bài muốn làm (chọn được nhiều bài, nhiều chủ đề):</div>'+
+      lsAll.map(x=>{const k=countQ("B:"+x.n),co=chon.indexOf(x.n)>=0;
         return '<label class="bchk'+(k?'':' tat')+'"><input type="checkbox" '+(co&&k?'checked ':'')+(k?'':'disabled ')+'onchange="tickBai(\''+code+'\','+x.n+',this.checked)"><span>'+esc(x.t)+'</span></label>'}).join("")+
-      '<div class="bcnut"><button type="button" class="linkbtn" onclick="tickTatCa(\''+code+'\',true)">Chọn tất cả</button> · <button type="button" class="linkbtn" onclick="tickTatCa(\''+code+'\',false)">Bỏ chọn</button></div></div>'};
+      '<div class="bcnut"><button type="button" class="linkbtn" onclick="tickTatCa(\''+code+'\',true)">Chọn tất cả bài</button> · <button type="button" class="linkbtn" onclick="tickTatCa(\''+code+'\',false)">Bỏ chủ đề này</button></div></div>'};
   let h='<div class="grp ln">🌲 Lâm nghiệp</div><div class="topics">'+LN_IDS.map(id=>btn(id,"ln")).join("")+'</div>';
   h+='<div class="grp ts">🐟 Thuỷ sản</div><div class="topics">'+B.topics.filter(t=>isTS(t.id)).map(t=>btn(t.id,"ts")).join("")+'</div>';
   h+='<div class="grp th">📚 Tổng hợp</div><div class="topics">'+btn("ALL-LN","ln")+btn("ALL-TS","ts")+btn("ALL","")+'</div>';
   $("topicList").innerHTML=h;
 }
-function pickTopic(c){sel=c;store("cn12_topic",c);renderTopics()}
-function tickBai(tid,n,on){const all=baiCuaChuDe(tid).filter(x=>countQ(tid+":"+x.n)).map(x=>x.n);let cur=lessonsOf(sel).map(x=>x.replace(/\D/g,""));if(String(sel).split(":")[0]!==tid||!cur.length)cur=all.slice();
-  n=String(n);cur=cur.filter(x=>x!==n);if(on)cur.push(n);cur=all.filter(x=>cur.indexOf(x)>=0);
-  sel=cur.length===all.length?tid:tid+":"+(cur.length?cur.join(","):"0");store("cn12_topic",sel);$("startErr").textContent="";renderTopics()}
-function tickTatCa(tid,on){sel=on?tid:tid+":0";store("cn12_topic",sel);renderTopics()}
+function pickTopic(c){
+  if(/^ALL/.test(c)||!TOPIC[c]){sel=c;store("cn12_topic",c);renderTopics();return}
+  const ls=baiCuaChuDe(c).filter(x=>countQ("B:"+x.n)).map(x=>x.n),cur=bSet(sel),co=ls.some(x=>cur.indexOf(x)>=0);
+  datBSet(co?cur.filter(x=>ls.indexOf(x)<0):cur.concat(ls))}
+function datBSet(arr){arr=arr.map(String).filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b);sel=arr.length?"B:"+arr.join(","):"";store("cn12_topic",sel);$("startErr").textContent="";renderTopics()}
+function tickBai(tid,n,on){n=String(n);let cur=bSet(sel).filter(x=>x!==n);if(on)cur.push(n);datBSet(cur)}
+function tickTatCa(tid,on){const ls=baiCuaChuDe(tid).filter(x=>countQ("B:"+x.n)).map(x=>x.n);let cur=bSet(sel).filter(x=>ls.indexOf(x)<0);if(on)cur=cur.concat(ls);datBSet(cur)}
 let MUC=(()=>{try{return localStorage.getItem("cn12_muc")||"lt"}catch(e){return "lt"}})(),mucDaChon=false;
 function chonMuc(m,tuDong){if(!tuDong){mucDaChon=true;store("cn12_muc",m)}MUC=m;
   ["lt","bt","kt"].forEach(k=>{$("m3"+k).classList.toggle("on",k===m);$("muc"+k.toUpperCase()).classList.toggle("hidden",k!==m)});
@@ -643,16 +655,16 @@ function renderLT(){
       return '<button class="ltb" onclick="ngheBai(\''+id+'\','+n+')"><span class="ltn">Bài '+n+'</span><span class="ltt">'+esc(x.replace(/^Bài\s*\d+\.?\s*/,""))+'</span><span class="ltp">▶</span></button>'}).join("")+'</div>'}).join("");
   box.innerHTML=nhom("🌲 Lâm nghiệp","ln",LN_IDS)+nhom("🐟 Thuỷ sản","ts",B.topics.filter(t=>isTS(t.id)).map(t=>t.id));
 }
-function ngheBai(tid,n){sel=tid+":"+n;store("cn12_topic",sel);showTheory()}
-function ngheTruoc(){if(/:0$/.test(String(sel))){$("startErr").textContent="Em tick chọn ít nhất một bài nhé.";return}if(!sel){$("startErr").textContent="Em chọn một chủ đề hoặc một bài trước nhé.";return}showTheory()}
+function ngheBai(tid,n){sel="B:"+n;store("cn12_topic",sel);showTheory()}
+function ngheTruoc(){if(!sel||(/^B:/.test(sel)&&!lessonsOf(sel).length)){$("startErr").textContent="Em chọn một chủ đề hoặc một bài trước nhé.";return}showTheory()}
 function lamSauNghe(){if(!PROFILE||!PROFILE.name){openProfile(false);return}student.name=PROFILE.name;student.cls=PROFILE.cls;renderTopics();startQuiz()}
 
 let student={name:"",cls:""};
 function goCaptcha(){
   if(!PROFILE||!PROFILE.name){openProfile(false);return}
   student.name=PROFILE.name;student.cls=PROFILE.cls;
-  if(/:0$/.test(String(sel))){$("startErr").textContent="Em tick chọn ít nhất một bài nhé.";return}
-  if(!sel||!(sel.indexOf("ALL")===0||TOPIC[String(sel).split(":")[0]])){$("startErr").textContent="Em chọn một chủ đề ôn tập nhé.";window.scrollTo(0,$("topicList").offsetTop-80);return}
+  if(/^B:/.test(String(sel))&&!lessonsOf(sel).length)sel="";
+  if(!sel||!(sel.indexOf("ALL")===0||/^B:/.test(sel)||TOPIC[String(sel).split(":")[0]])){$("startErr").textContent="Em chọn một chủ đề ôn tập nhé.";window.scrollTo(0,$("topicList").offsetTop-80);return}
   $("startErr").textContent="";
   startQuiz();
 }
